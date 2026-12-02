@@ -222,6 +222,170 @@ const CC_LICENSES = {
   },
 }
 
+const ISSN_REGEX = /^\d{4}-\d{3}[\dXx]$/
+const DOI_REGEX = /^10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+$/
+const ORCID_REGEX = /^(https?:\/\/orcid\.org\/)?\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const URL_REGEX = /^https?:\/\/.+/i
+
+function toComparableDate(day, month, year) {
+  const y = Number(year)
+  const m = Number(month || 1)
+  const d = Number(day || 1)
+  if (!year || !Number.isInteger(y) || y < 1900 || y > 2100) return null
+  if (!Number.isInteger(m) || m < 1 || m > 12) return null
+  if (!Number.isInteger(d) || d < 1 || d > 31) return null
+  const dt = new Date(y, m - 1, d)
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null
+  return dt
+}
+
+function validateDateGroup(day, month, year, label, required = false) {
+  const dStr = String(day ?? '').trim()
+  const mStr = String(month ?? '').trim()
+  const yStr = String(year ?? '').trim()
+  if (!dStr && !mStr && !yStr) {
+    return required ? `El año de ${label} es obligatorio.` : null
+  }
+  if (!yStr || !/^\d{4}$/.test(yStr) || Number(yStr) < 1900 || Number(yStr) > 2100) {
+    return `Año inválido en ${label} (4 dígitos entre 1900 y 2100).`
+  }
+  if (mStr) {
+    const mNum = Number(mStr)
+    if (!Number.isInteger(mNum) || mNum < 1 || mNum > 12) {
+      return `Mes inválido en ${label} (1 a 12).`
+    }
+  }
+  if (dStr) {
+    if (!mStr) {
+      return `Ingresá el mes antes del día en ${label}.`
+    }
+    const dNum = Number(dStr)
+    const mNum = Number(mStr)
+    const yNum = Number(yStr)
+    const dt = new Date(yNum, mNum - 1, dNum)
+    if (!Number.isInteger(dNum) || dNum < 1 || dNum > 31 || dt.getFullYear() !== yNum || dt.getMonth() !== mNum - 1 || dt.getDate() !== dNum) {
+      return `Día inválido en ${label} para el mes/año indicado.`
+    }
+  }
+  return null
+}
+
+function validateFrontMetadata(frontData) {
+  if (!frontData) return { fields: {}, requiredKeys: new Set(), authors: [], list: [] }
+  const fields = {}
+  const requiredKeys = new Set()
+
+  const addError = (key, msg, isRequired = false) => {
+    if (!fields[key]) fields[key] = msg
+    if (isRequired) requiredKeys.add(key)
+  }
+
+  // Bloque 3: Revista, Publicador, ISSN, DOI
+  if (!String(frontData.journalTitle || '').trim()) {
+    addError('journalTitle', 'El título de la revista es obligatorio (<journal-title>).', true)
+  }
+  if (!String(frontData.publisherName || '').trim()) {
+    addError('publisherName', 'La editorial / institución es obligatoria (<publisher-name>).', true)
+  }
+  const issnPpub = String(frontData.issnPpub || '').trim()
+  const issnEpub = String(frontData.issnEpub || '').trim()
+  if (issnPpub && !ISSN_REGEX.test(issnPpub)) {
+    addError('issnPpub', 'ISSN impreso inválido (formato esperado: 0000-0000).')
+  }
+  if (issnEpub && !ISSN_REGEX.test(issnEpub)) {
+    addError('issnEpub', 'ISSN digital inválido (formato esperado: 0000-0000).')
+  }
+  if (!issnPpub && !issnEpub) {
+    addError('issnEpub', 'Indicá al menos un ISSN (impreso o digital).', true)
+  }
+  const doi = String(frontData.doi || '').trim()
+  if (doi && !DOI_REGEX.test(doi)) {
+    addError('doi', 'Formato DOI inválido (ej. 10.18294/sc.2026.6032).')
+  }
+
+  // Bloque 4: Fechas, Colección, Historial, Licencias
+  const pubErr = validateDateGroup(frontData.pubDay, frontData.pubMonth, frontData.pubYear, 'publicación electrónica', true)
+  if (pubErr) addError('pubDate', pubErr, !String(frontData.pubYear || '').trim())
+
+  const colYear = String(frontData.collectionYear || '').trim()
+  if (colYear && (!/^\d{4}$/.test(colYear) || Number(colYear) < 1900 || Number(colYear) > 2100)) {
+    addError('collectionYear', 'Año de colección inválido (4 dígitos entre 1900 y 2100).')
+  }
+
+  const recErr = validateDateGroup(frontData.historyReceivedDay, frontData.historyReceivedMonth, frontData.historyReceivedYear, 'recepción', false)
+  if (recErr) addError('historyReceived', recErr)
+  const accErr = validateDateGroup(frontData.historyAcceptedDay, frontData.historyAcceptedMonth, frontData.historyAcceptedYear, 'aceptación', false)
+  if (accErr) addError('historyAccepted', accErr)
+  const histPubErr = validateDateGroup(frontData.historyPubDay, frontData.historyPubMonth, frontData.historyPubYear, 'publicación', false)
+  if (histPubErr) addError('historyPub', histPubErr)
+
+  const recDate = toComparableDate(frontData.historyReceivedDay, frontData.historyReceivedMonth, frontData.historyReceivedYear)
+  const accDate = toComparableDate(frontData.historyAcceptedDay, frontData.historyAcceptedMonth, frontData.historyAcceptedYear)
+  const hPubDate = toComparableDate(frontData.historyPubDay, frontData.historyPubMonth, frontData.historyPubYear)
+  if (recDate && accDate && accDate < recDate) {
+    addError('historyAccepted', 'La fecha de aceptación no puede ser anterior a la de recepción.')
+  }
+  if (accDate && hPubDate && hPubDate < accDate) {
+    addError('historyPub', 'La fecha de publicación no puede ser anterior a la de aceptación.')
+  }
+  if (recDate && hPubDate && hPubDate < recDate) {
+    addError('historyPub', 'La fecha de publicación no puede ser anterior a la de recepción.')
+  }
+
+  const licenseUrl = String(frontData.licenseUrl || '').trim()
+  if (licenseUrl && !URL_REGEX.test(licenseUrl)) {
+    addError('licenseUrl', 'La URL de la licencia debe comenzar con http:// o https://.')
+  }
+
+  // Bloque 5: Títulos, Resumen, Palabras clave y Autores
+  if (!String(frontData.articleTitle || '').trim()) {
+    addError('articleTitle', 'El título principal del artículo es obligatorio (<article-title>).', true)
+  }
+  if (!String(frontData.abstractEs || '').trim()) {
+    addError('abstractEs', 'El resumen en español es obligatorio (<abstract>).', true)
+  }
+  const kwEs = Array.isArray(frontData.keywordsEs)
+    ? frontData.keywordsEs.filter((k) => String(k || '').trim())
+    : String(frontData.keywordsEs || '').split(',').map((k) => k.trim()).filter(Boolean)
+  if (kwEs.length === 0) {
+    addError('keywordsEs', 'Ingresá al menos una palabra clave en español.', true)
+  }
+
+  const authorsList = Array.isArray(frontData.authors) ? frontData.authors : []
+  if (authorsList.length === 0) {
+    addError('authors', 'Debe haber al menos un autor registrado (<contrib-group>).', true)
+  }
+
+  const authorErrors = authorsList.map((author, idx) => {
+    const errs = {}
+    if (!String(author.givenNames || '').trim()) {
+      errs.givenNames = `Nombre/s obligatorio para el autor #${idx + 1}.`
+      errs.givenNamesRequired = true
+    }
+    if (!String(author.surname || '').trim()) {
+      errs.surname = `Apellido obligatorio para el autor #${idx + 1}.`
+      errs.surnameRequired = true
+    }
+    const orcid = String(author.orcid || '').trim()
+    if (orcid && !ORCID_REGEX.test(orcid)) {
+      errs.orcid = 'ORCID inválido (formato: 0000-0000-0000-0000).'
+    }
+    const email = String(author.email || '').trim()
+    if (email && !EMAIL_REGEX.test(email)) {
+      errs.email = 'Formato de correo electrónico inválido.'
+    }
+    return errs
+  })
+
+  const list = [
+    ...Object.values(fields),
+    ...authorErrors.flatMap((ae) => [ae.givenNames, ae.surname, ae.orcid, ae.email].filter(Boolean)),
+  ]
+
+  return { fields, requiredKeys, authors: authorErrors, list }
+}
+
 // Perfil estándar de Salud Colectiva (UNLa)
 const PRESET_SALUD_COLECTIVA = {
   articleType: 'research-article',
@@ -327,6 +491,7 @@ export default function App() {
   const [exportingXml, setExportingXml] = useState(false)
   const [copied, setCopied] = useState(false)
   const [wantsToEdit, setWantsToEdit] = useState(false)
+  const [frontValidationAttempted, setFrontValidationAttempted] = useState(false)
 
   // Estado para Registros en Base de Datos
   const [dbDocs, setDbDocs] = useState([])
@@ -767,6 +932,7 @@ export default function App() {
       }
 
       setFront(mergedFront)
+      setFrontValidationAttempted(false)
     } catch (err) {
       setStatus({ type: 'error', message: err.message })
     } finally {
@@ -835,9 +1001,34 @@ export default function App() {
       .filter(Boolean)
   }
 
+  const frontValidation = useMemo(() => validateFrontMetadata(front), [front])
+
+  const getFrontFieldError = (key) => {
+    const msg = frontValidation.fields[key]
+    if (!msg) return null
+    if (frontValidation.requiredKeys.has(key) && !frontValidationAttempted) return null
+    return msg
+  }
+
+  const getAuthorFieldError = (index, key) => {
+    const errs = frontValidation.authors[index]
+    if (!errs || !errs[key]) return null
+    const isReq = (key === 'givenNames' && errs.givenNamesRequired) || (key === 'surname' && errs.surnameRequired)
+    if (isReq && !frontValidationAttempted) return null
+    return errs[key]
+  }
+
   const handleApplyFront = async () => {
     if (!requireEditorAccess()) return
     if (!front || !xml) return
+    setFrontValidationAttempted(true)
+    if (frontValidation.list.length > 0) {
+      setStatus({
+        type: 'error',
+        message: `Revisá los metadatos antes de aplicar (${frontValidation.list.length} error${frontValidation.list.length === 1 ? '' : 'es'} de validación).`,
+      })
+      return
+    }
     setApplyingFront(true)
     setStatus(null)
     try {
@@ -2399,8 +2590,10 @@ export default function App() {
                       value={front.journalTitle || ''}
                       placeholder="Título de la revista"
                       minChars={22}
+                      className={getFrontFieldError('journalTitle') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('journalTitle', e.target.value)}
                     />
+                    {getFrontFieldError('journalTitle') && <span className="field-error-msg">{getFrontFieldError('journalTitle')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2441,8 +2634,10 @@ export default function App() {
                       value={front.publisherName || ''}
                       placeholder="Nombre de la institución editorial"
                       minChars={28}
+                      className={getFrontFieldError('publisherName') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('publisherName', e.target.value)}
                     />
+                    {getFrontFieldError('publisherName') && <span className="field-error-msg">{getFrontFieldError('publisherName')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2451,8 +2646,10 @@ export default function App() {
                       value={front.issnPpub || ''}
                       placeholder="0000-0000"
                       minChars={12}
+                      className={getFrontFieldError('issnPpub') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('issnPpub', e.target.value)}
                     />
+                    {getFrontFieldError('issnPpub') && <span className="field-error-msg">{getFrontFieldError('issnPpub')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2461,8 +2658,10 @@ export default function App() {
                       value={front.issnEpub || ''}
                       placeholder="0000-0000"
                       minChars={12}
+                      className={getFrontFieldError('issnEpub') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('issnEpub', e.target.value)}
                     />
+                    {getFrontFieldError('issnEpub') && <span className="field-error-msg">{getFrontFieldError('issnEpub')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2471,8 +2670,10 @@ export default function App() {
                       value={front.doi || ''}
                       placeholder="10.18294/sc.2026.xxxx"
                       minChars={24}
+                      className={getFrontFieldError('doi') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('doi', e.target.value)}
                     />
+                    {getFrontFieldError('doi') && <span className="field-error-msg">{getFrontFieldError('doi')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2514,7 +2715,7 @@ export default function App() {
                         placeholder="DD"
                         value={front.pubDay || ''}
                         minChars={2}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('pubDate') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('pubDay', e.target.value)}
                       />
                       <span className="date-separator">/</span>
@@ -2523,7 +2724,7 @@ export default function App() {
                         placeholder="MM"
                         value={front.pubMonth || ''}
                         minChars={2}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('pubDate') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('pubMonth', e.target.value)}
                       />
                       <span className="date-separator">/</span>
@@ -2532,10 +2733,11 @@ export default function App() {
                         placeholder="AAAA"
                         value={front.pubYear || ''}
                         minChars={4}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('pubDate') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('pubYear', e.target.value)}
                       />
                     </div>
+                    {getFrontFieldError('pubDate') && <span className="field-error-msg">{getFrontFieldError('pubDate')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2545,8 +2747,10 @@ export default function App() {
                       placeholder="AAAA"
                       value={front.collectionYear || ''}
                       minChars={6}
+                      className={getFrontFieldError('collectionYear') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('collectionYear', e.target.value)}
                     />
+                    {getFrontFieldError('collectionYear') && <span className="field-error-msg">{getFrontFieldError('collectionYear')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2594,7 +2798,7 @@ export default function App() {
                         placeholder="DD"
                         value={front.historyReceivedDay || ''}
                         minChars={2}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyReceived') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyReceivedDay', e.target.value)}
                       />
                       <span className="date-separator">/</span>
@@ -2603,7 +2807,7 @@ export default function App() {
                         placeholder="MM"
                         value={front.historyReceivedMonth || ''}
                         minChars={2}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyReceived') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyReceivedMonth', e.target.value)}
                       />
                       <span className="date-separator">/</span>
@@ -2612,10 +2816,11 @@ export default function App() {
                         placeholder="AAAA"
                         value={front.historyReceivedYear || ''}
                         minChars={4}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyReceived') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyReceivedYear', e.target.value)}
                       />
                     </div>
+                    {getFrontFieldError('historyReceived') && <span className="field-error-msg">{getFrontFieldError('historyReceived')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2626,7 +2831,7 @@ export default function App() {
                         placeholder="DD"
                         value={front.historyAcceptedDay || ''}
                         minChars={2}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyAccepted') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyAcceptedDay', e.target.value)}
                       />
                       <span className="date-separator">/</span>
@@ -2635,7 +2840,7 @@ export default function App() {
                         placeholder="MM"
                         value={front.historyAcceptedMonth || ''}
                         minChars={2}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyAccepted') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyAcceptedMonth', e.target.value)}
                       />
                       <span className="date-separator">/</span>
@@ -2644,10 +2849,11 @@ export default function App() {
                         placeholder="AAAA"
                         value={front.historyAcceptedYear || ''}
                         minChars={4}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyAccepted') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyAcceptedYear', e.target.value)}
                       />
                     </div>
+                    {getFrontFieldError('historyAccepted') && <span className="field-error-msg">{getFrontFieldError('historyAccepted')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2658,7 +2864,7 @@ export default function App() {
                         placeholder="DD"
                         value={front.historyPubDay || ''}
                         minChars={2}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyPub') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyPubDay', e.target.value)}
                       />
                       <span className="date-separator">/</span>
@@ -2667,7 +2873,7 @@ export default function App() {
                         placeholder="MM"
                         value={front.historyPubMonth || ''}
                         minChars={2}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyPub') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyPubMonth', e.target.value)}
                       />
                       <span className="date-separator">/</span>
@@ -2676,10 +2882,11 @@ export default function App() {
                         placeholder="AAAA"
                         value={front.historyPubYear || ''}
                         minChars={4}
-                        className="date-input"
+                        className={`date-input ${getFrontFieldError('historyPub') ? 'field-input-error' : ''}`}
                         onChange={(e) => updateFrontField('historyPubYear', e.target.value)}
                       />
                     </div>
+                    {getFrontFieldError('historyPub') && <span className="field-error-msg">{getFrontFieldError('historyPub')}</span>}
                   </label>
                 </div>
 
@@ -2708,8 +2915,10 @@ export default function App() {
                       placeholder="https://creativecommons.org/licenses/by/4.0/"
                       value={front.licenseUrl || ''}
                       minChars={35}
+                      className={getFrontFieldError('licenseUrl') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('licenseUrl', e.target.value)}
                     />
+                    {getFrontFieldError('licenseUrl') && <span className="field-error-msg">{getFrontFieldError('licenseUrl')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2742,8 +2951,10 @@ export default function App() {
                       value={front.articleTitle || ''}
                       placeholder="Título principal del artículo"
                       minChars={30}
+                      className={getFrontFieldError('articleTitle') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('articleTitle', e.target.value)}
                     />
+                    {getFrontFieldError('articleTitle') && <span className="field-error-msg">{getFrontFieldError('articleTitle')}</span>}
                   </label>
                   <label className="editor-field">
                     <FieldLabel title="Subtítulo" tag="<subtitle>" />
@@ -2773,8 +2984,9 @@ export default function App() {
                       value={front.abstractEs || ''}
                       onChange={(e) => updateFrontField('abstractEs', e.target.value)}
                       placeholder="Resumen del artículo en español..."
-                      className="abstract-textarea"
+                      className={`abstract-textarea ${getFrontFieldError('abstractEs') ? 'field-input-error' : ''}`}
                     />
+                    {getFrontFieldError('abstractEs') && <span className="field-error-msg">{getFrontFieldError('abstractEs')}</span>}
                   </label>
 
                   <label className="editor-field">
@@ -2796,8 +3008,10 @@ export default function App() {
                       value={Array.isArray(front.keywordsEs) ? front.keywordsEs.join(', ') : (front.keywordsEs || '')}
                       placeholder="palabra 1, palabra 2"
                       minChars={25}
+                      className={getFrontFieldError('keywordsEs') ? 'field-input-error' : ''}
                       onChange={(e) => updateFrontField('keywordsEs', e.target.value)}
                     />
+                    {getFrontFieldError('keywordsEs') && <span className="field-error-msg">{getFrontFieldError('keywordsEs')}</span>}
                   </label>
                   <label className="editor-field">
                     <FieldLabel title="Palabras clave (en) · separadas por coma" tag="kwd-group xml:lang='en'" />
@@ -2824,6 +3038,7 @@ export default function App() {
                       <span>Añadir Autor</span>
                     </button>
                   </div>
+                  {getFrontFieldError('authors') && <span className="field-error-msg" style={{ marginBottom: '10px' }}>{getFrontFieldError('authors')}</span>}
 
                   {front.authors && front.authors.map((author, i) => (
                     <div key={i} className="author-card">
@@ -2854,8 +3069,10 @@ export default function App() {
                             placeholder="Nombre/s"
                             value={author.givenNames || ''}
                             minChars={14}
+                            className={getAuthorFieldError(i, 'givenNames') ? 'field-input-error' : ''}
                             onChange={(e) => updateAuthorField(i, 'givenNames', e.target.value)}
                           />
+                          {getAuthorFieldError(i, 'givenNames') && <span className="field-error-msg">{getAuthorFieldError(i, 'givenNames')}</span>}
                         </label>
                         <label className="editor-field">
                           <FieldLabel title="Apellido" tag="<surname>" />
@@ -2863,8 +3080,10 @@ export default function App() {
                             placeholder="Apellido"
                             value={author.surname || ''}
                             minChars={14}
+                            className={getAuthorFieldError(i, 'surname') ? 'field-input-error' : ''}
                             onChange={(e) => updateAuthorField(i, 'surname', e.target.value)}
                           />
+                          {getAuthorFieldError(i, 'surname') && <span className="field-error-msg">{getAuthorFieldError(i, 'surname')}</span>}
                         </label>
                         <label className="editor-field">
                           <FieldLabel title="ORCID" tag="<contrib-id>" />
@@ -2872,8 +3091,10 @@ export default function App() {
                             placeholder="0000-0000-0000-0000"
                             value={author.orcid || ''}
                             minChars={20}
+                            className={getAuthorFieldError(i, 'orcid') ? 'field-input-error' : ''}
                             onChange={(e) => updateAuthorField(i, 'orcid', e.target.value)}
                           />
+                          {getAuthorFieldError(i, 'orcid') && <span className="field-error-msg">{getAuthorFieldError(i, 'orcid')}</span>}
                         </label>
                         <label className="editor-field">
                           <FieldLabel title="Correo electrónico" tag="<email>" />
@@ -2882,8 +3103,10 @@ export default function App() {
                             placeholder="correo@ejemplo.com"
                             value={author.email || ''}
                             minChars={20}
+                            className={getAuthorFieldError(i, 'email') ? 'field-input-error' : ''}
                             onChange={(e) => updateAuthorField(i, 'email', e.target.value)}
                           />
+                          {getAuthorFieldError(i, 'email') && <span className="field-error-msg">{getAuthorFieldError(i, 'email')}</span>}
                         </label>
                       </div>
 
@@ -2904,6 +3127,21 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {frontValidation.list.length === 0 ? (
+              <div className="front-validation-summary ok">
+                ✓ Todos los campos obligatorios y formatos JATS del editor estructural son válidos.
+              </div>
+            ) : frontValidationAttempted ? (
+              <div className="front-validation-summary error">
+                <strong>⚠️ Corregí {frontValidation.list.length} error{frontValidation.list.length === 1 ? '' : 'es'} antes de aplicar los cambios al XML:</strong>
+                <ul>
+                  {frontValidation.list.map((errMsg, idx) => (
+                    <li key={idx}>{errMsg}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
 
             <div className="editor-actions-bar">
               <button className="primary-editor-btn" onClick={handleApplyFront} disabled={applyingFront}>
