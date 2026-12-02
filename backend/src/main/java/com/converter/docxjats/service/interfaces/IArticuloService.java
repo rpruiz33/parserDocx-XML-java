@@ -17,6 +17,8 @@ public interface IArticuloService {
 
     List<ArticuloResumenDto> listarResumenes();
 
+    List<ArticuloResumenDto> listarResumenesPorUsuario(String usuarioSubida);
+
     boolean eliminarPorId(Long id);
 }
 

@@ -43,6 +43,11 @@ public interface IDocumentoXmlService {
     List<DocumentoXmlResumenDto> listarResumenes();
 
     /**
+     * Lista los documentos XML creados por un usuario específico como DTOs de resumen.
+     */
+    List<DocumentoXmlResumenDto> listarResumenesPorUsuario(String usuarioCreador);
+
+    /**
      * Lista todos los documentos XML almacenados ordenados del más reciente al más antiguo.
      * @deprecated Usar {@link #listarResumenes()} para listados, y {@link #obtenerPorId(Long)} para cargar el contenido completo.
      */

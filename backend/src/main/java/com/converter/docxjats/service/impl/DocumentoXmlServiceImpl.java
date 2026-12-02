@@ -73,17 +73,32 @@ public class DocumentoXmlServiceImpl implements IDocumentoXmlService {
     @Transactional(readOnly = true)
     public List<DocumentoXmlResumenDto> listarResumenes() {
         return repository.findAllByOrderByIdDesc().stream()
-                .map(doc -> new DocumentoXmlResumenDto(
-                        doc.getId(),
-                        doc.getNombreArchivo(),
-                        doc.getCodigoArticulo(),
-                        doc.isEsValido(),
-                        doc.getUsuarioCreador(),
-                        doc.getArticulo() != null ? doc.getArticulo().getId() : null,
-                        doc.getArticulo() != null ? doc.getArticulo().getNombreArchivo() : null,
-                        doc.getFechaCreacion()
-                ))
+                .map(this::toResumenDto)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DocumentoXmlResumenDto> listarResumenesPorUsuario(String usuarioCreador) {
+        if (usuarioCreador == null || usuarioCreador.isBlank()) {
+            return List.of();
+        }
+        return repository.findByUsuarioCreadorOrderByIdDesc(usuarioCreador.trim()).stream()
+                .map(this::toResumenDto)
+                .toList();
+    }
+
+    private DocumentoXmlResumenDto toResumenDto(DocumentoXml doc) {
+        return new DocumentoXmlResumenDto(
+                doc.getId(),
+                doc.getNombreArchivo(),
+                doc.getCodigoArticulo(),
+                doc.isEsValido(),
+                doc.getUsuarioCreador(),
+                doc.getArticulo() != null ? doc.getArticulo().getId() : null,
+                doc.getArticulo() != null ? doc.getArticulo().getNombreArchivo() : null,
+                doc.getFechaCreacion()
+        );
     }
 
     @Override

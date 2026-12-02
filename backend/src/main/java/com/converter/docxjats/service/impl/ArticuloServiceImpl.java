@@ -49,15 +49,30 @@ public class ArticuloServiceImpl implements IArticuloService {
     @Transactional(readOnly = true)
     public List<ArticuloResumenDto> listarResumenes() {
         return articuloRepository.findAllByOrderByIdDesc().stream()
-                .map(a -> new ArticuloResumenDto(
-                        a.getId(),
-                        a.getNombreArchivo(),
-                        a.getCodigoArticulo(),
-                        a.getTamanoBytes(),
-                        a.getUsuarioSubida(),
-                        a.getFechaSubida()
-                ))
+                .map(this::toResumenDto)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ArticuloResumenDto> listarResumenesPorUsuario(String usuarioSubida) {
+        if (usuarioSubida == null || usuarioSubida.isBlank()) {
+            return List.of();
+        }
+        return articuloRepository.findByUsuarioSubidaOrderByIdDesc(usuarioSubida.trim()).stream()
+                .map(this::toResumenDto)
+                .toList();
+    }
+
+    private ArticuloResumenDto toResumenDto(Articulo a) {
+        return new ArticuloResumenDto(
+                a.getId(),
+                a.getNombreArchivo(),
+                a.getCodigoArticulo(),
+                a.getTamanoBytes(),
+                a.getUsuarioSubida(),
+                a.getFechaSubida()
+        );
     }
 
     @Override

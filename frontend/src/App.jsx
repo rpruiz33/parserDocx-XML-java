@@ -1315,9 +1315,9 @@ export default function App() {
 
   return (
     <div className="container">
-      {/* Barra de Autenticación de Usuario */}
-      <div className="top-bar-auth">
-        {currentUser ? (
+      {/* Barra de Autenticación de Usuario (cuando está logueado) */}
+      {currentUser && (
+        <div className="top-bar-auth">
           <div className="auth-user-pill">
             {currentUser.avatarUrl ? (
               <img
@@ -1337,19 +1337,8 @@ export default function App() {
               Salir
             </button>
           </div>
-        ) : (
-          <button
-            type="button"
-            className="auth-btn-login"
-            onClick={() => {
-              setAuthError('')
-              setShowLoginModal(true)
-            }}
-          >
-            Iniciar Sesión
-          </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Modal de Autenticación (Iniciar Sesión / Registro / Google OAuth) */}
       {showLoginModal && (
@@ -1605,16 +1594,49 @@ export default function App() {
 
       <header className="masthead">
         <div className="masthead-content">
-          <div className="eyebrow">Salud Colectiva · Conversión Editorial UNLa</div>
+          <div className="eyebrow">
+            <a
+              href="https://revistas.unla.edu.ar/saludcolectiva"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Ir a la revista Salud Colectiva (UNLa)"
+              style={{ color: 'var(--accent)', textDecoration: 'underline', fontWeight: 600 }}
+            >
+              Salud Colectiva
+            </a>{' '}
+            · Conversión Editorial UNLa
+          </div>
           <h1>
             Parser Colectivo <span className="tag">Word → JATS &lt;xml/&gt;</span>
           </h1>
           <p>
             Plataforma de marcación y conversión automatizada de manuscritos científicos (.docx) a JATS XML
-            para <strong>Salud Colectiva</strong> conforme a SciELO Publishing Schema (SPS 1.9 / 1.10) y PubMed Central.
+            para{' '}
+            <a
+              href="https://revistas.unla.edu.ar/saludcolectiva"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Ir a la revista Salud Colectiva (UNLa)"
+              style={{ color: 'var(--accent)', fontWeight: 700, textDecoration: 'underline' }}
+            >
+              Salud Colectiva
+            </a>{' '}
+            y <strong>otras revistas científicas</strong>, conforme a SciELO Publishing Schema (SPS 1.9 / 1.10) y PubMed Central.
           </p>
         </div>
         <div className="unla-logo-container">
+          {!currentUser && (
+            <button
+              type="button"
+              className="auth-btn-login"
+              onClick={() => {
+                setAuthError('')
+                setShowLoginModal(true)
+              }}
+            >
+              Iniciar Sesión
+            </button>
+          )}
           <img src={logoUnla} alt="Universidad Nacional de Lanús" className="unla-logo" />
         </div>
       </header>
@@ -1768,51 +1790,57 @@ export default function App() {
                   No hay documentos guardados en la base de datos aún.
                 </div>
               ) : (
-                <div style={{ overflowX: 'auto', border: '1px solid var(--rule)', borderRadius: '4px' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left', background: '#fff' }}>
+                <div style={{ border: '1px solid var(--rule)', borderRadius: '4px', overflow: 'hidden' }}>
+                  <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', background: '#fff' }}>
                     <thead>
-                      <tr style={{ background: '#f5f3ee', borderBottom: '1px solid var(--rule)', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px' }}>
-                        <th style={{ padding: '10px 12px' }}>ID</th>
-                        <th style={{ padding: '10px 12px' }}>CÓDIGO</th>
-                        <th style={{ padding: '10px 12px' }}>ARCHIVO XML</th>
-                        <th style={{ padding: '10px 12px' }}>WORD ORIGEN (FK)</th>
-                        <th style={{ padding: '10px 12px' }}>GENERADO POR</th>
-                        <th style={{ padding: '10px 12px' }}>ESTADO</th>
-                        <th style={{ padding: '10px 12px' }}>FECHA GUARDADO</th>
-                        <th style={{ padding: '10px 12px', textAlign: 'right' }}>ACCIONES</th>
+                      <tr style={{ background: '#f5f3ee', borderBottom: '1px solid var(--rule)', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace", fontSize: '10.5px' }}>
+                        <th style={{ padding: '9px 8px', width: '52px' }}>ID</th>
+                        <th style={{ padding: '9px 8px', width: '68px' }}>CÓDIGO</th>
+                        <th style={{ padding: '9px 8px' }}>ARCHIVO XML</th>
+                        <th style={{ padding: '9px 8px', width: '74px' }}>WORD (FK)</th>
+                        <th style={{ padding: '9px 8px', width: '100px' }}>GENERADO POR</th>
+                        <th style={{ padding: '9px 8px', width: '108px' }}>ESTADO</th>
+                        <th style={{ padding: '9px 8px', width: '125px' }}>FECHA GUARDADO</th>
+                        <th style={{ padding: '9px 8px', width: '215px', textAlign: 'right' }}>ACCIONES</th>
                       </tr>
                     </thead>
                     <tbody>
                       {dbDocs.map((doc) => (
                         <tr key={doc.id} style={{ borderBottom: '1px solid var(--rule)' }}>
-                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{doc.id}</td>
-                          <td style={{ padding: '10px 12px' }}>
+                          <td style={{ padding: '9px 8px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{doc.id}</td>
+                          <td style={{ padding: '9px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             <span className="field-tag-badge" style={{ margin: 0 }}>{doc.codigoArticulo || '—'}</span>
                           </td>
-                          <td style={{ padding: '10px 12px', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <td
+                            title={doc.nombreArchivo}
+                            style={{ padding: '9px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                          >
                             {doc.nombreArchivo}
                           </td>
-                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: 'var(--ink-soft)' }}>
+                          <td style={{ padding: '9px 8px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: 'var(--ink-soft)', whiteSpace: 'nowrap' }}>
                             {doc.articuloId ? `Art. #${doc.articuloId}` : '—'}
                           </td>
-                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
+                          <td
+                            title={doc.usuarioCreador || '—'}
+                            style={{ padding: '9px 8px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: 'var(--ink-soft)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                          >
                             {doc.usuarioCreador || '—'}
                           </td>
-                          <td style={{ padding: '10px 12px' }}>
-                            <span style={{ color: doc.esValido ? 'var(--accent)' : 'var(--mark)', fontWeight: 600, fontSize: '11px', fontFamily: "'JetBrains Mono', monospace" }}>
+                          <td style={{ padding: '9px 8px', whiteSpace: 'nowrap' }}>
+                            <span style={{ color: doc.esValido ? 'var(--accent)' : 'var(--mark)', fontWeight: 600, fontSize: '10.5px', fontFamily: "'JetBrains Mono', monospace" }}>
                               {doc.esValido ? '✓ VÁLIDO JATS' : '⚠️ ERRORES'}
                             </span>
                           </td>
-                          <td style={{ padding: '10px 12px', color: 'var(--ink-soft)', fontSize: '12px' }}>
+                          <td style={{ padding: '9px 8px', color: 'var(--ink-soft)', fontSize: '11.5px', lineHeight: 1.3 }}>
                             {doc.fechaCreacion ? new Date(doc.fechaCreacion).toLocaleString() : '—'}
                           </td>
-                          <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                          <td style={{ padding: '9px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                               {isEditor && (
                                 <button
                                   type="button"
                                   className="secondary"
-                                  style={{ padding: '5px 10px', fontSize: '11.5px' }}
+                                  style={{ padding: '4px 8px', fontSize: '11px' }}
                                   onClick={() => handleLoadFromDb(doc)}
                                   title="Cargar este XML en el previsualizador"
                                 >
@@ -1822,7 +1850,7 @@ export default function App() {
                               <button
                                 type="button"
                                 className="secondary"
-                                style={{ padding: '5px 10px', fontSize: '11.5px' }}
+                                style={{ padding: '4px 8px', fontSize: '11px' }}
                                 onClick={() => handleDownloadFromDb(doc)}
                                 title="Descargar XML directamente"
                               >
@@ -1832,7 +1860,7 @@ export default function App() {
                                 <button
                                   type="button"
                                   className="secondary"
-                                  style={{ padding: '5px 10px', fontSize: '11.5px', color: 'var(--mark)', borderColor: 'var(--mark)' }}
+                                  style={{ padding: '4px 7px', fontSize: '11px', color: 'var(--mark)', borderColor: 'var(--mark)' }}
                                   onClick={() => handleDeleteFromDb(doc.id)}
                                   title="Eliminar de la base de datos"
                                 >

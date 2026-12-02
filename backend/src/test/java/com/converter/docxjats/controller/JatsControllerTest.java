@@ -1,6 +1,10 @@
 package com.converter.docxjats.controller;
 
+import com.converter.docxjats.entity.Articulo;
+import com.converter.docxjats.entity.DocumentoXml;
 import com.converter.docxjats.security.AuthTokenManager;
+import com.converter.docxjats.service.interfaces.IArticuloService;
+import com.converter.docxjats.service.interfaces.IDocumentoXmlService;
 import com.converter.docxjats.service.jats.JatsFrontBuilder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +21,10 @@ import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -32,6 +38,12 @@ public class JatsControllerTest {
 
     @Autowired
     private AuthTokenManager authTokenManager;
+
+    @Autowired
+    private IDocumentoXmlService documentoXmlService;
+
+    @Autowired
+    private IArticuloService articuloService;
 
     @Test
     public void testGetJatsForArticle6032() throws Exception {
@@ -308,6 +320,70 @@ public class JatsControllerTest {
                 .andExpect(jsonPath("$.xml").value(containsString("Título Modificado")))
                 .andExpect(jsonPath("$.xml").value(containsString("10.18294/sc.2026.8888")))
                 .andExpect(jsonPath("$.valid").value(true));
+    }
+
+    @Test
+    public void testEditorOnlySeesOwnDocumentsAndArticles() throws Exception {
+        Articulo artA = articuloService.guardar("doc_a.docx", "9001", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", new byte[]{1, 2, 3}, "editor_a");
+        Articulo artB = articuloService.guardar("doc_b.docx", "9002", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", new byte[]{4, 5, 6}, "editor_b");
+        Articulo artUnassigned = articuloService.guardar("doc_unassigned.docx", "9003", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", new byte[]{7, 8, 9}, null);
+
+        DocumentoXml docA = documentoXmlService.guardar("doc_a.xml", "9001", "<article/>", true, "editor_a", artA);
+        DocumentoXml docB = documentoXmlService.guardar("doc_b.xml", "9002", "<article/>", true, "editor_b", artB);
+        DocumentoXml docUnassigned = documentoXmlService.guardar("doc_unassigned.xml", "9003", "<article/>", true, null, artUnassigned);
+
+        try {
+            String tokenA = authTokenManager.createSessionToken(101L, "editor_a", "Editor A", "ROLE_EDITOR");
+            String tokenAdmin = authTokenManager.createSessionToken(102L, "admin", "Admin", "ROLE_ADMIN");
+
+            // Editor A solo ve sus propios XMLs y artículos Word
+            mockMvc.perform(get("/api/documentos")
+                            .header("Authorization", "Bearer " + tokenA))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[*].nombreArchivo", hasItem("doc_a.xml")))
+                    .andExpect(jsonPath("$[*].nombreArchivo", not(hasItem("doc_b.xml"))))
+                    .andExpect(jsonPath("$[*].nombreArchivo", not(hasItem("doc_unassigned.xml"))));
+
+            mockMvc.perform(get("/api/articulos")
+                            .header("Authorization", "Bearer " + tokenA))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[*].nombreArchivo", hasItem("doc_a.docx")))
+                    .andExpect(jsonPath("$[*].nombreArchivo", not(hasItem("doc_b.docx"))))
+                    .andExpect(jsonPath("$[*].nombreArchivo", not(hasItem("doc_unassigned.docx"))));
+
+            // Editor A no puede cargar, descargar ni eliminar registros de Editor B o sin asignar
+            mockMvc.perform(get("/api/documentos/" + docB.getId())
+                            .header("Authorization", "Bearer " + tokenA))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(get("/api/documentos/" + docB.getId() + "/xml")
+                            .header("Authorization", "Bearer " + tokenA))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(delete("/api/documentos/" + docUnassigned.getId())
+                            .header("Authorization", "Bearer " + tokenA))
+                    .andExpect(status().isForbidden());
+
+            mockMvc.perform(get("/api/articulos/" + artB.getId() + "/docx")
+                            .header("Authorization", "Bearer " + tokenA))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(delete("/api/articulos/" + artUnassigned.getId())
+                            .header("Authorization", "Bearer " + tokenA))
+                    .andExpect(status().isForbidden());
+
+            // Admin sigue viendo todos
+            mockMvc.perform(get("/api/documentos")
+                            .header("Authorization", "Bearer " + tokenAdmin))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[*].nombreArchivo", hasItem("doc_a.xml")))
+                    .andExpect(jsonPath("$[*].nombreArchivo", hasItem("doc_b.xml")))
+                    .andExpect(jsonPath("$[*].nombreArchivo", hasItem("doc_unassigned.xml")));
+        } finally {
+            documentoXmlService.eliminarPorId(docA.getId());
+            documentoXmlService.eliminarPorId(docB.getId());
+            documentoXmlService.eliminarPorId(docUnassigned.getId());
+            articuloService.eliminarPorId(artA.getId());
+            articuloService.eliminarPorId(artB.getId());
+            articuloService.eliminarPorId(artUnassigned.getId());
+        }
     }
 }
 

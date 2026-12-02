@@ -13,5 +13,7 @@ import java.util.List;
 public interface ArticuloRepository extends JpaRepository<Articulo, Long> {
 
     List<Articulo> findAllByOrderByIdDesc();
+
+    List<Articulo> findByUsuarioSubidaOrderByIdDesc(String usuarioSubida);
 }
 

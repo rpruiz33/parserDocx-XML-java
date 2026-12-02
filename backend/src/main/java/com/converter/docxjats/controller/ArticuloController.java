@@ -1,11 +1,14 @@
 package com.converter.docxjats.controller;
 
+import com.converter.docxjats.entity.Articulo;
+import com.converter.docxjats.security.AuthTokenManager;
 import com.converter.docxjats.security.EditorAccessGuard;
 import com.converter.docxjats.service.interfaces.IArticuloService;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Controlador REST para consultar y descargar los artículos Word (.docx) almacenados en la tabla {@code articulos}.
@@ -28,7 +31,12 @@ public class ArticuloController {
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         ResponseEntity<?> accessError = accessGuard.checkAuthenticated(authHeader);
         if (accessError != null) return accessError;
-        return ResponseEntity.ok(articuloService.listarResumenes());
+
+        AuthTokenManager.UserSession session = accessGuard.getSession(authHeader);
+        if (accessGuard.isAdmin(session)) {
+            return ResponseEntity.ok(articuloService.listarResumenes());
+        }
+        return ResponseEntity.ok(articuloService.listarResumenesPorUsuario(session.username()));
     }
 
     @GetMapping("/{id}/docx")
@@ -38,17 +46,23 @@ public class ArticuloController {
         ResponseEntity<?> accessError = accessGuard.checkAuthenticated(authHeader);
         if (accessError != null) return accessError;
 
-        return articuloService.obtenerPorId(id)
-                .map(art -> {
-                    String filename = art.getNombreArchivo() != null ? art.getNombreArchivo() : ("articulo-" + id + ".docx");
-                    MediaType mediaType = MediaType.parseMediaType(
-                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-                    HttpHeaders headers = new HttpHeaders();
-                    headers.setContentType(mediaType);
-                    headers.setContentDisposition(ContentDisposition.attachment().filename(filename).build());
-                    return new ResponseEntity<>(art.getContenidoDocx(), headers, HttpStatus.OK);
-                })
-                .orElse(ResponseEntity.notFound().build());
+        Optional<Articulo> opt = articuloService.obtenerPorId(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
+
+        Articulo art = opt.get();
+        AuthTokenManager.UserSession session = accessGuard.getSession(authHeader);
+        if (!tieneAcceso(session, art)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "No tenés permisos para acceder a un artículo que pertenece a otro usuario."));
+        }
+
+        String filename = art.getNombreArchivo() != null ? art.getNombreArchivo() : ("articulo-" + id + ".docx");
+        MediaType mediaType = MediaType.parseMediaType(
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(mediaType);
+        headers.setContentDisposition(ContentDisposition.attachment().filename(filename).build());
+        return new ResponseEntity<>(art.getContenidoDocx(), headers, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
@@ -58,11 +72,23 @@ public class ArticuloController {
         ResponseEntity<?> accessError = accessGuard.checkAuthenticated(authHeader);
         if (accessError != null) return accessError;
 
-        boolean eliminado = articuloService.eliminarPorId(id);
-        if (eliminado) {
-            return ResponseEntity.ok(Map.of("mensaje", "Artículo Word eliminado correctamente."));
+        Optional<Articulo> opt = articuloService.obtenerPorId(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
+
+        AuthTokenManager.UserSession session = accessGuard.getSession(authHeader);
+        if (!tieneAcceso(session, opt.get())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "No tenés permisos para eliminar un artículo que pertenece a otro usuario."));
         }
-        return ResponseEntity.notFound().build();
+
+        articuloService.eliminarPorId(id);
+        return ResponseEntity.ok(Map.of("mensaje", "Artículo Word eliminado correctamente."));
+    }
+
+    private boolean tieneAcceso(AuthTokenManager.UserSession session, Articulo articulo) {
+        if (accessGuard.isAdmin(session)) return true;
+        return session != null && session.username() != null
+                && session.username().equals(articulo.getUsuarioSubida());
     }
 }
 

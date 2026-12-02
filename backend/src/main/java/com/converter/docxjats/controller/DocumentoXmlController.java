@@ -3,6 +3,7 @@ package com.converter.docxjats.controller;
 import com.converter.docxjats.dto.DocumentoXmlResumenDto;
 import com.converter.docxjats.entity.Articulo;
 import com.converter.docxjats.entity.DocumentoXml;
+import com.converter.docxjats.security.AuthTokenManager;
 import com.converter.docxjats.security.EditorAccessGuard;
 import com.converter.docxjats.service.interfaces.IArticuloService;
 import com.converter.docxjats.service.interfaces.IDocumentoXmlService;
@@ -10,8 +11,8 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Controlador REST para interactuar con la base de datos de documentos XML JATS.
@@ -58,7 +59,13 @@ public class DocumentoXmlController {
             Articulo articulo = null;
             Object artIdObj = body.get("articuloId");
             if (artIdObj instanceof Number num) {
-                articulo = articuloService.obtenerPorId(num.longValue()).orElse(null);
+                Optional<Articulo> artOpt = articuloService.obtenerPorId(num.longValue());
+                if (artOpt.isPresent()) {
+                    Articulo candidate = artOpt.get();
+                    if (creador != null && creador.equals(candidate.getUsuarioSubida())) {
+                        articulo = candidate;
+                    }
+                }
             }
             DocumentoXml guardado = documentoService.guardar(nombreArchivo, codigoArticulo, xml, esValido, creador, articulo);
             // Devolver resumen (sin contenidoXml) para no hinchar la respuesta
@@ -89,7 +96,12 @@ public class DocumentoXmlController {
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         ResponseEntity<?> accessError = editorAccessGuard.checkAuthenticated(authHeader);
         if (accessError != null) return accessError;
-        return ResponseEntity.ok(documentoService.listarResumenes());
+
+        AuthTokenManager.UserSession session = editorAccessGuard.getSession(authHeader);
+        if (editorAccessGuard.isAdmin(session)) {
+            return ResponseEntity.ok(documentoService.listarResumenes());
+        }
+        return ResponseEntity.ok(documentoService.listarResumenesPorUsuario(session.username()));
     }
 
     /**
@@ -102,9 +114,17 @@ public class DocumentoXmlController {
             @PathVariable("id") Long id) {
         ResponseEntity<?> accessError = editorAccessGuard.checkAuthenticated(authHeader);
         if (accessError != null) return accessError;
-        return documentoService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+
+        Optional<DocumentoXml> opt = documentoService.obtenerPorId(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
+
+        DocumentoXml doc = opt.get();
+        AuthTokenManager.UserSession session = editorAccessGuard.getSession(authHeader);
+        if (!tieneAcceso(session, doc)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "No tenés permisos para acceder a un documento que pertenece a otro usuario."));
+        }
+        return ResponseEntity.ok(doc);
     }
 
     /**
@@ -116,21 +136,28 @@ public class DocumentoXmlController {
             @PathVariable("id") Long id) {
         ResponseEntity<?> accessError = editorAccessGuard.checkAuthenticated(authHeader);
         if (accessError != null) return accessError;
-        return documentoService.obtenerPorId(id)
-                .map(doc -> {
-                    byte[] bytes = doc.getContenidoXml().getBytes(StandardCharsets.UTF_8);
-                    String filename = doc.getNombreArchivo();
-                    if (!filename.toLowerCase().endsWith(".xml")) {
-                        filename = filename.replaceAll("(?i)\\.docx$", "") + ".xml";
-                    }
 
-                    HttpHeaders headers = new HttpHeaders();
-                    headers.setContentType(new MediaType("application", "xml", StandardCharsets.UTF_8));
-                    headers.setContentDisposition(ContentDisposition.attachment().filename(filename).build());
+        Optional<DocumentoXml> opt = documentoService.obtenerPorId(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
 
-                    return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
-                })
-                .orElse(ResponseEntity.notFound().build());
+        DocumentoXml doc = opt.get();
+        AuthTokenManager.UserSession session = editorAccessGuard.getSession(authHeader);
+        if (!tieneAcceso(session, doc)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "No tenés permisos para descargar un documento que pertenece a otro usuario."));
+        }
+
+        byte[] bytes = doc.getContenidoXml().getBytes(StandardCharsets.UTF_8);
+        String filename = doc.getNombreArchivo();
+        if (!filename.toLowerCase().endsWith(".xml")) {
+            filename = filename.replaceAll("(?i)\\.docx$", "") + ".xml";
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(new MediaType("application", "xml", StandardCharsets.UTF_8));
+        headers.setContentDisposition(ContentDisposition.attachment().filename(filename).build());
+
+        return new ResponseEntity<>(bytes, headers, HttpStatus.OK);
     }
 
     /**
@@ -142,11 +169,24 @@ public class DocumentoXmlController {
             @PathVariable("id") Long id) {
         ResponseEntity<?> accessError = editorAccessGuard.checkAuthenticated(authHeader);
         if (accessError != null) return accessError;
-        boolean eliminado = documentoService.eliminarPorId(id);
-        if (eliminado) {
-            return ResponseEntity.ok(Map.of("mensaje", "Documento eliminado correctamente."));
+
+        Optional<DocumentoXml> opt = documentoService.obtenerPorId(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
+
+        AuthTokenManager.UserSession session = editorAccessGuard.getSession(authHeader);
+        if (!tieneAcceso(session, opt.get())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", "No tenés permisos para eliminar un documento que pertenece a otro usuario."));
         }
-        return ResponseEntity.notFound().build();
+
+        documentoService.eliminarPorId(id);
+        return ResponseEntity.ok(Map.of("mensaje", "Documento eliminado correctamente."));
+    }
+
+    private boolean tieneAcceso(AuthTokenManager.UserSession session, DocumentoXml doc) {
+        if (editorAccessGuard.isAdmin(session)) return true;
+        return session != null && session.username() != null
+                && session.username().equals(doc.getUsuarioCreador());
     }
 }
 

@@ -76,5 +76,9 @@ public class EditorAccessGuard {
     public AuthTokenManager.UserSession getSession(String authorizationHeader) {
         return tokenManager.getSession(authorizationHeader);
     }
+
+    public boolean isAdmin(AuthTokenManager.UserSession session) {
+        return session != null && "ROLE_ADMIN".equalsIgnoreCase(session.rol());
+    }
 }
 
