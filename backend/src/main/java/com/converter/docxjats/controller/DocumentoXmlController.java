@@ -1,8 +1,10 @@
 package com.converter.docxjats.controller;
 
 import com.converter.docxjats.dto.DocumentoXmlResumenDto;
+import com.converter.docxjats.entity.Articulo;
 import com.converter.docxjats.entity.DocumentoXml;
 import com.converter.docxjats.security.EditorAccessGuard;
+import com.converter.docxjats.service.interfaces.IArticuloService;
 import com.converter.docxjats.service.interfaces.IDocumentoXmlService;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -25,10 +27,14 @@ public class DocumentoXmlController {
 
     private final IDocumentoXmlService documentoService;
     private final EditorAccessGuard editorAccessGuard;
+    private final IArticuloService articuloService;
 
-    public DocumentoXmlController(IDocumentoXmlService documentoService, EditorAccessGuard editorAccessGuard) {
+    public DocumentoXmlController(IDocumentoXmlService documentoService,
+                                  EditorAccessGuard editorAccessGuard,
+                                  IArticuloService articuloService) {
         this.documentoService = documentoService;
         this.editorAccessGuard = editorAccessGuard;
+        this.articuloService = articuloService;
     }
 
     /**
@@ -49,7 +55,12 @@ public class DocumentoXmlController {
 
             var session = editorAccessGuard.getSession(authHeader);
             String creador = session != null ? session.username() : null;
-            DocumentoXml guardado = documentoService.guardar(nombreArchivo, codigoArticulo, xml, esValido, creador);
+            Articulo articulo = null;
+            Object artIdObj = body.get("articuloId");
+            if (artIdObj instanceof Number num) {
+                articulo = articuloService.obtenerPorId(num.longValue()).orElse(null);
+            }
+            DocumentoXml guardado = documentoService.guardar(nombreArchivo, codigoArticulo, xml, esValido, creador, articulo);
             // Devolver resumen (sin contenidoXml) para no hinchar la respuesta
             return ResponseEntity.status(HttpStatus.CREATED).body(new DocumentoXmlResumenDto(
                     guardado.getId(),
@@ -57,6 +68,8 @@ public class DocumentoXmlController {
                     guardado.getCodigoArticulo(),
                     guardado.isEsValido(),
                     guardado.getUsuarioCreador(),
+                    guardado.getArticulo() != null ? guardado.getArticulo().getId() : null,
+                    guardado.getArticulo() != null ? guardado.getArticulo().getNombreArchivo() : null,
                     guardado.getFechaCreacion()
             ));
         } catch (IllegalArgumentException e) {

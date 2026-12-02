@@ -1,7 +1,10 @@
 package com.converter.docxjats.controller;
 
 import com.converter.docxjats.dto.ConversionPreviewDto;
+import com.converter.docxjats.entity.Articulo;
 import com.converter.docxjats.security.EditorAccessGuard;
+import com.converter.docxjats.service.interfaces.IArticuloService;
+import com.converter.docxjats.service.interfaces.IComplianceValidationService;
 import com.converter.docxjats.service.interfaces.IDocxService;
 import com.converter.docxjats.service.interfaces.IDocumentoXmlService;
 import com.converter.docxjats.service.interfaces.IPackageExportService;
@@ -28,15 +31,21 @@ public class ConvertController {
     private final IPackageExportService packageExportService;
     private final IDocumentoXmlService documentoService;
     private final EditorAccessGuard editorAccessGuard;
+    private final IComplianceValidationService complianceService;
+    private final IArticuloService articuloService;
 
     public ConvertController(IDocxService docxService,
                              IPackageExportService packageExportService,
                              IDocumentoXmlService documentoService,
-                             EditorAccessGuard editorAccessGuard) {
+                             EditorAccessGuard editorAccessGuard,
+                             IComplianceValidationService complianceService,
+                             IArticuloService articuloService) {
         this.docxService = docxService;
         this.packageExportService = packageExportService;
         this.documentoService = documentoService;
         this.editorAccessGuard = editorAccessGuard;
+        this.complianceService = complianceService;
+        this.articuloService = articuloService;
     }
 
     /**
@@ -50,21 +59,33 @@ public class ConvertController {
         if (accessError != null) return accessError;
         try {
             docxService.validateDocx(file != null ? file.getOriginalFilename() : null, file == null || file.isEmpty());
-            ConversionPreviewDto preview = docxService.preview(file.getInputStream(), file.getOriginalFilename());
+            byte[] docxBytes = file.getBytes();
+            ConversionPreviewDto preview = docxService.preview(new java.io.ByteArrayInputStream(docxBytes), file.getOriginalFilename());
 
-            // Persistencia automática en MySQL
+            // Persistencia automática en MySQL: guarda el Word (.docx) en `articulos` y lo vincula como FK en `documentos_xml`
+            Long articuloId = null;
             try {
                 String originalName = file.getOriginalFilename();
                 String codigo = extractArticleId(originalName);
                 var session = editorAccessGuard.getSession(authHeader);
                 String creador = session != null ? session.username() : null;
-                documentoService.guardar(originalName, codigo, preview.xml(), true, creador);
+                Articulo articuloGuardado = articuloService.guardar(
+                        originalName,
+                        codigo,
+                        file.getContentType(),
+                        docxBytes,
+                        creador
+                );
+                articuloId = articuloGuardado.getId();
+                var report = complianceService.auditCompliance(preview.xml());
+                boolean esValido = report.pmcApto() && report.scieloApto();
+                documentoService.guardar(originalName, codigo, preview.xml(), esValido, creador, articuloGuardado);
             } catch (Exception ex) {
                 // Se registra advertencia para no interrumpir la previsualización si la base de datos no está disponible
                 System.err.println("[ConvertController] Advertencia: No se pudo auto-guardar en BD: " + ex.getMessage());
             }
 
-            return ResponseEntity.ok(preview);
+            return ResponseEntity.ok(new ConversionPreviewDto(preview.xml(), preview.imageCount(), articuloId));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {

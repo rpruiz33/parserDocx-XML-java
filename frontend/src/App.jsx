@@ -330,6 +330,8 @@ export default function App() {
 
   // Estado para Registros en Base de Datos
   const [dbDocs, setDbDocs] = useState([])
+  const [articulosDb, setArticulosDb] = useState([])
+  const [currentArticuloId, setCurrentArticuloId] = useState(null)
   const [loadingDb, setLoadingDb] = useState(false)
   const [savingDb, setSavingDb] = useState(false)
   const [dbError, setDbError] = useState(null)
@@ -362,7 +364,7 @@ export default function App() {
   const [showLoginModal, setShowLoginModal] = useState(false)
   const [authTab, setAuthTab] = useState('login') // 'login' | 'register'
   const [loginForm, setLoginForm] = useState({ username: '', password: '' })
-  const [registerForm, setRegisterForm] = useState({ email: '', password: '', confirmPassword: '' })
+  const [registerForm, setRegisterForm] = useState({ email: '', password: '', confirmPassword: '', doi: '', otraRevista: false, orcid: '' })
   const [showLoginPassword, setShowLoginPassword] = useState(false)
   const [showRegisterPassword, setShowRegisterPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -468,6 +470,14 @@ export default function App() {
       setAuthError('Las contraseñas no coinciden')
       return
     }
+    if (!registerForm.doi.trim()) {
+      setAuthError('Ingresá un DOI válido (ej. 10.18294/sc.2026.5939)')
+      return
+    }
+    if (registerForm.otraRevista && !registerForm.orcid.trim()) {
+      setAuthError('Si pertenecés a otra revista, el ORCID es obligatorio')
+      return
+    }
     setAuthLoading(true)
     setAuthError('')
     try {
@@ -477,6 +487,9 @@ export default function App() {
         body: JSON.stringify({
           email: registerForm.email,
           password: registerForm.password,
+          doi: registerForm.doi,
+          otraRevista: registerForm.otraRevista,
+          orcid: registerForm.otraRevista ? registerForm.orcid : '',
         }),
       })
       const data = await res.json()
@@ -488,7 +501,7 @@ export default function App() {
       localStorage.setItem('docx_jats_token', data.token)
       localStorage.setItem('docx_jats_user', JSON.stringify(data))
       setShowLoginModal(false)
-      setRegisterForm({ email: '', password: '', confirmPassword: '' })
+      setRegisterForm({ email: '', password: '', confirmPassword: '', doi: '', otraRevista: false, orcid: '' })
       setStatus({ type: 'ok', message: `¡Cuenta creada con éxito! Bienvenido/a, ${data.nombreCompleto || data.username}` })
     } catch (err) {
       setAuthError(err.message)
@@ -641,6 +654,7 @@ export default function App() {
       if (!res.ok) throw new Error(data.error || 'Error al convertir')
       setXml(data.xml)
       setImageCount(data.imageCount || 0)
+      setCurrentArticuloId(data.articuloId || null)
       setStatus({ type: 'ok', message: `Conversión lista · Guardado automáticamente en BD · ${data.imageCount} imagen(es) detectada(s)` })
       await loadFrontFields(data.xml, data.metadata)
       runComplianceAudit(data.xml)
@@ -928,6 +942,7 @@ export default function App() {
         if (!res.ok) throw new Error(data.error || 'Error al convertir')
         setXml(data.xml)
         setImageCount(data.imageCount || 0)
+        setCurrentArticuloId(data.articuloId || null)
         xmlToDownload = data.xml
         await loadFrontFields(data.xml, data.metadata)
         runComplianceAudit(data.xml)
@@ -1015,21 +1030,31 @@ export default function App() {
   const fetchDbDocs = useCallback(async () => {
     if (!authToken || !canViewDb) {
       setDbDocs([])
+      setArticulosDb([])
       setDbError(null)
       return
     }
     setLoadingDb(true)
     setDbError(null)
     try {
-      const res = await fetch(`${API_BASE}/api/documentos`, {
-        headers: { Authorization: `Bearer ${authToken}` },
-      })
-      if (res.ok) {
-        const data = await res.json()
+      const [docsRes, artsRes] = await Promise.all([
+        fetch(`${API_BASE}/api/documentos`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        }),
+        fetch(`${API_BASE}/api/articulos`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        }),
+      ])
+      if (docsRes.ok) {
+        const data = await docsRes.json()
         setDbDocs(Array.isArray(data) ? data : [])
       } else {
-        const err = await res.json().catch(() => ({}))
-        setDbError(err.error || `Error HTTP ${res.status} al consultar la base de datos`)
+        const err = await docsRes.json().catch(() => ({}))
+        setDbError(err.error || `Error HTTP ${docsRes.status} al consultar la base de datos`)
+      }
+      if (artsRes.ok) {
+        const artsData = await artsRes.json()
+        setArticulosDb(Array.isArray(artsData) ? artsData : [])
       }
     } catch (err) {
       console.warn('No se pudo conectar con la base de datos:', err)
@@ -1131,6 +1156,7 @@ export default function App() {
       const match = baseName.match(/\d+/)
       const extractedId = front?.publisherId || (match ? match[0] : '')
 
+      const isValidXml = Boolean(complianceReport?.pmcApto && (complianceReport?.scieloApto ?? complianceReport?.redalycApto))
       const res = await fetch(`${API_BASE}/api/documentos`, {
         method: 'POST',
         headers: {
@@ -1141,7 +1167,8 @@ export default function App() {
           nombreArchivo: baseName,
           codigoArticulo: extractedId,
           xml,
-          esValido: true,
+          esValido: isValidXml,
+          articuloId: currentArticuloId,
         }),
       })
 
@@ -1207,6 +1234,44 @@ export default function App() {
       window.URL.revokeObjectURL(url)
     } catch (err) {
       setStatus({ type: 'error', message: `No se pudo descargar el XML #${doc.id}: ${err.message}` })
+    }
+  }
+
+  const handleDownloadArticulo = async (art) => {
+    if (!art || !art.id || !canViewDb) return
+    try {
+      const res = await fetch(`${API_BASE}/api/articulos/${art.id}/docx`, {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      })
+      if (!res.ok) throw new Error(`Error HTTP ${res.status}`)
+      const blob = await res.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.setAttribute('download', art.nombreArchivo || `articulo-${art.id}.docx`)
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      setStatus({ type: 'error', message: `No se pudo descargar el Word #${art.id}: ${err.message}` })
+    }
+  }
+
+  const handleDeleteArticulo = async (id) => {
+    if (!canViewDb) return
+    if (!window.confirm('¿Eliminar este archivo Word de la tabla articulos?')) return
+    try {
+      const res = await fetch(`${API_BASE}/api/articulos/${id}`, {
+        method: 'DELETE',
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      })
+      if (res.ok) {
+        setStatus({ type: 'ok', message: `Artículo Word #${id} eliminado de la base de datos` })
+        await fetchDbDocs()
+      }
+    } catch (err) {
+      setStatus({ type: 'error', message: 'Error al eliminar el artículo Word' })
     }
   }
 
@@ -1393,7 +1458,7 @@ export default function App() {
                     style={{ marginTop: '6px', cursor: 'pointer', padding: '2px 0' }}
                     onClick={() => setLoginForm({ username: 'editor', password: 'editor123' })}
                   >
-                    👉 <code>editor</code> / <code>editor123</code> <span style={{ color: 'var(--accent)', fontSize: '11px' }}>(Editor Científico)</span>
+                    👉 <code>editor</code> / <code>editor123</code> <span style={{ color: 'var(--accent)', fontSize: '11px' }}>(Editor Colectivo · Salud Colectiva)</span>
                   </div>
                   <div
                     style={{ marginTop: '2px', cursor: 'pointer', padding: '2px 0' }}
@@ -1479,6 +1544,42 @@ export default function App() {
                   </div>
                 </div>
 
+                <div className="modal-form-group">
+                  <label>DOI del manuscrito / revista</label>
+                  <input
+                    type="text"
+                    className="modal-input"
+                    placeholder="Ej. 10.18294/sc.2026.5939"
+                    value={registerForm.doi}
+                    onChange={(e) => setRegisterForm({ ...registerForm, doi: e.target.value })}
+                  />
+                </div>
+
+                <div className="modal-form-group" style={{ marginBottom: registerForm.otraRevista ? '14px' : '8px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 500 }}>
+                    <input
+                      type="checkbox"
+                      checked={registerForm.otraRevista}
+                      onChange={(e) => setRegisterForm({ ...registerForm, otraRevista: e.target.checked })}
+                      style={{ accentColor: 'var(--accent)', width: '15px', height: '15px' }}
+                    />
+                    <span>Pertenezco a otra revista (requiere ORCID)</span>
+                  </label>
+                </div>
+
+                {registerForm.otraRevista && (
+                  <div className="modal-form-group">
+                    <label>ORCID</label>
+                    <input
+                      type="text"
+                      className="modal-input"
+                      placeholder="0000-0002-1825-0097"
+                      value={registerForm.orcid}
+                      onChange={(e) => setRegisterForm({ ...registerForm, orcid: e.target.value })}
+                    />
+                  </div>
+                )}
+
                 <div className="modal-actions">
                   <button
                     type="button"
@@ -1504,14 +1605,13 @@ export default function App() {
 
       <header className="masthead">
         <div className="masthead-content">
-          <div className="eyebrow">Herramienta de conversión editorial</div>
+          <div className="eyebrow">Salud Colectiva · Conversión Editorial UNLa</div>
           <h1>
-            DOCX <span className="tag">→</span> JATS <span className="tag">&lt;xml/&gt;</span>
+            Parser Colectivo <span className="tag">Word → JATS &lt;xml/&gt;</span>
           </h1>
           <p>
-            Conversión y marcado automatizado de manuscritos científicos a JATS XML conforme
-            al SciELO Publishing Schema (SPS 1.9 / 1.10). Soporte integral para los 4 bloques
-            de publicación multirevista y validación formal de estándares.
+            Plataforma de marcación y conversión automatizada de manuscritos científicos (.docx) a JATS XML
+            para <strong>Salud Colectiva</strong> conforme a SciELO Publishing Schema (SPS 1.9 / 1.10) y PubMed Central.
           </p>
         </div>
         <div className="unla-logo-container">
@@ -1674,7 +1774,8 @@ export default function App() {
                       <tr style={{ background: '#f5f3ee', borderBottom: '1px solid var(--rule)', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px' }}>
                         <th style={{ padding: '10px 12px' }}>ID</th>
                         <th style={{ padding: '10px 12px' }}>CÓDIGO</th>
-                        <th style={{ padding: '10px 12px' }}>ARCHIVO</th>
+                        <th style={{ padding: '10px 12px' }}>ARCHIVO XML</th>
+                        <th style={{ padding: '10px 12px' }}>WORD ORIGEN (FK)</th>
                         <th style={{ padding: '10px 12px' }}>GENERADO POR</th>
                         <th style={{ padding: '10px 12px' }}>ESTADO</th>
                         <th style={{ padding: '10px 12px' }}>FECHA GUARDADO</th>
@@ -1688,8 +1789,11 @@ export default function App() {
                           <td style={{ padding: '10px 12px' }}>
                             <span className="field-tag-badge" style={{ margin: 0 }}>{doc.codigoArticulo || '—'}</span>
                           </td>
-                          <td style={{ padding: '10px 12px', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <td style={{ padding: '10px 12px', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {doc.nombreArchivo}
+                          </td>
+                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: 'var(--ink-soft)' }}>
+                            {doc.articuloId ? `Art. #${doc.articuloId}` : '—'}
                           </td>
                           <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
                             {doc.usuarioCreador || '—'}
@@ -1747,6 +1851,85 @@ export default function App() {
           </div>
         )}
 
+        {/* APARTADO ARTÍCULOS WORD (.DOCX) SUBIDOS (Solo visible para Admin o Editor) */}
+        {canViewDb && (
+          <div className="sheet" data-label={`ARTÍCULOS · ARCHIVOS WORD (.DOCX) SUBIDOS (${articulosDb.length})`}>
+            <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <strong style={{ fontSize: '13px', color: 'var(--ink)' }}>Tabla: articulos</strong>
+                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--ink-soft)' }}>
+                  Manuscritos Word (.docx) originales subidos al sistema y vinculados por clave foránea (<code>articulo_id</code>) con sus XML JATS generados.
+                </p>
+              </div>
+              {articulosDb.length === 0 ? (
+                <div style={{ padding: '14px', border: '1px dashed var(--rule)', background: '#fafaf8', fontSize: '12.5px', color: 'var(--ink-soft)' }}>
+                  No hay archivos Word (.docx) guardados aún.
+                </div>
+              ) : (
+                <div style={{ overflowX: 'auto', border: '1px solid var(--rule)', borderRadius: '4px' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left', background: '#fff' }}>
+                    <thead>
+                      <tr style={{ background: '#f5f3ee', borderBottom: '1px solid var(--rule)', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px' }}>
+                        <th style={{ padding: '10px 12px' }}>ID</th>
+                        <th style={{ padding: '10px 12px' }}>CÓDIGO</th>
+                        <th style={{ padding: '10px 12px' }}>ARCHIVO WORD</th>
+                        <th style={{ padding: '10px 12px' }}>TAMAÑO</th>
+                        <th style={{ padding: '10px 12px' }}>SUBIDO POR</th>
+                        <th style={{ padding: '10px 12px' }}>FECHA SUBIDA</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'right' }}>ACCIONES</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {articulosDb.map((art) => (
+                        <tr key={art.id} style={{ borderBottom: '1px solid var(--rule)' }}>
+                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{art.id}</td>
+                          <td style={{ padding: '10px 12px' }}>
+                            <span className="field-tag-badge" style={{ margin: 0 }}>{art.codigoArticulo || '—'}</span>
+                          </td>
+                          <td style={{ padding: '10px 12px', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {art.nombreArchivo}
+                          </td>
+                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
+                            {(art.tamanoBytes / 1024).toFixed(1)} KB
+                          </td>
+                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
+                            {art.usuarioSubida || '—'}
+                          </td>
+                          <td style={{ padding: '10px 12px', color: 'var(--ink-soft)', fontSize: '12px' }}>
+                            {art.fechaSubida ? new Date(art.fechaSubida).toLocaleString() : '—'}
+                          </td>
+                          <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                              <button
+                                type="button"
+                                className="secondary"
+                                style={{ padding: '5px 10px', fontSize: '11.5px' }}
+                                onClick={() => handleDownloadArticulo(art)}
+                                title="Descargar Word (.docx) original"
+                              >
+                                Descargar .docx
+                              </button>
+                              <button
+                                type="button"
+                                className="secondary"
+                                style={{ padding: '5px 10px', fontSize: '11.5px', color: 'var(--mark)', borderColor: 'var(--mark)' }}
+                                onClick={() => handleDeleteArticulo(art.id)}
+                                title="Eliminar artículo Word"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* PANEL DE ADMINISTRACIÓN (Solo visible para ROLE_ADMIN) */}
         {isAdmin && (
           <div className="sheet" data-label="ADMINISTRACIÓN · GESTIÓN DE USUARIOS Y AUDITORÍA">
@@ -1790,9 +1973,12 @@ export default function App() {
                         <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', marginTop: '4px' }}>{totalDocs}</div>
                       </div>
                       <div style={{ padding: '14px 16px', background: 'linear-gradient(135deg, #ffffff 0%, #fdf4f4 100%)', border: '1px solid #e6cccc', borderLeft: '4px solid var(--accent)', borderRadius: '6px' }}>
-                        <div style={{ fontSize: '10.5px', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace" }}>TASA DE VALIDEZ</div>
+                        <div style={{ fontSize: '10.5px', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace" }}>EFECTIVIDAD PROMEDIO</div>
                         <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--accent)', marginTop: '4px' }}>
-                          {validPct}% <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--ink-soft)' }}>({validDocs}/{totalDocs})</span>
+                          {adminSummary.promedioEfectividadGlobal ?? validPct}%
+                        </div>
+                        <div style={{ fontSize: '11px', color: 'var(--ink-soft)', marginTop: '2px', fontFamily: "'JetBrains Mono', monospace" }}>
+                          PMC {adminSummary.promedioEfectividadPmc ?? 0}% · SciELO {adminSummary.promedioEfectividadScielo ?? 0}%
                         </div>
                       </div>
                       <div style={{ padding: '14px 16px', background: '#fafaf8', border: '1px solid var(--rule)', borderRadius: '6px' }}>
@@ -2804,6 +2990,11 @@ export default function App() {
                   const totalChecks = pmcTotal + scieloTotal
                   const overallPct = totalChecks > 0 ? Math.round((totalPassed / totalChecks) * 100) : 0
 
+                  const pmcErrors = pmcChecks.filter((c) => !c.cumplido && c.severidad !== 'WARNING').length
+                  const pmcWarnings = pmcChecks.filter((c) => !c.cumplido && c.severidad === 'WARNING').length
+                  const scieloErrors = scieloChecks.filter((c) => !c.cumplido && c.severidad !== 'WARNING').length
+                  const scieloWarnings = scieloChecks.filter((c) => !c.cumplido && c.severidad === 'WARNING').length
+
                   const getScoreColor = (pct) => {
                     if (pct >= 90) return '#800000'
                     if (pct >= 70) return '#9e2a2b'
@@ -2905,8 +3096,10 @@ export default function App() {
 
                           <p style={{ margin: 0, fontSize: '12px', color: 'var(--ink-soft)' }}>
                             {complianceReport.pmcApto
-                              ? `Cumple con los ${pmcTotal} requisitos formales del PMC Style Checker (NLM DTD, metadatos, autorías, ORCIDs, citas y licencias).`
-                              : `Se detectaron inconsistencias técnicas (${pmcTotal - pmcPassed} regla(s) pendiente(s)).`}
+                              ? (pmcWarnings > 0
+                                  ? `Apto para PMC (${pmcWarnings} advertencia(s) no bloqueante(s)).`
+                                  : `Cumple con los ${pmcTotal} requisitos formales del PMC Style Checker.`)
+                              : `Se detectaron ${pmcErrors} error(es) bloqueante(s)${pmcWarnings > 0 ? ` y ${pmcWarnings} advertencia(s)` : ''}.`}
                           </p>
                           <button
                             type="button"
@@ -2918,24 +3111,38 @@ export default function App() {
                           </button>
                           {showPmcDetails && (
                             <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                              {pmcChecks.map(c => (
+                              {pmcChecks.map(c => {
+                                const isWarn = !c.cumplido && c.severidad === 'WARNING'
+                                return (
                                 <div key={c.codigo} style={{
                                   padding: '6px 8px',
                                   borderRadius: '4px',
-                                  background: c.cumplido ? '#fdf9f9' : '#fee2e2',
-                                  border: `1px solid ${c.cumplido ? '#ecdada' : '#ef4444'}`,
-                                  borderLeft: c.cumplido ? '1px solid #ecdada' : '4px solid #dc2626',
+                                  background: c.cumplido ? '#fdf9f9' : (isWarn ? '#fffbeb' : '#fee2e2'),
+                                  border: `1px solid ${c.cumplido ? '#ecdada' : (isWarn ? '#f59e0b' : '#ef4444')}`,
+                                  borderLeft: c.cumplido ? '1px solid #ecdada' : `4px solid ${isWarn ? '#d97706' : '#dc2626'}`,
                                   fontSize: '11.5px'
                                 }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: c.cumplido ? '#800000' : '#b91c1c' }}>
-                                    <span>{c.cumplido ? '✓' : '✕'}</span>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: c.cumplido ? '#800000' : (isWarn ? '#b45309' : '#b91c1c') }}>
+                                    <span>{c.cumplido ? '✓' : (isWarn ? '⚠' : '✕')}</span>
                                     <span>[{c.codigo}] {c.nombre}</span>
+                                    {!c.cumplido && (
+                                      <span style={{
+                                        fontSize: '9.5px',
+                                        padding: '1px 5px',
+                                        borderRadius: '3px',
+                                        background: isWarn ? '#fef3c7' : '#fecaca',
+                                        color: isWarn ? '#92400e' : '#991b1b',
+                                        fontFamily: "'JetBrains Mono', monospace"
+                                      }}>
+                                        {isWarn ? 'WARNING' : 'ERROR'}
+                                      </span>
+                                    )}
                                   </div>
-                                  <div style={{ fontSize: '11px', color: c.cumplido ? 'var(--ink-soft)' : '#7f1d1d', marginTop: '2px', paddingLeft: '14px' }}>
+                                  <div style={{ fontSize: '11px', color: c.cumplido ? 'var(--ink-soft)' : (isWarn ? '#78350f' : '#7f1d1d'), marginTop: '2px', paddingLeft: '14px' }}>
                                     {c.detalle}
                                   </div>
                                 </div>
-                              ))}
+                              )})}
                             </div>
                           )}
                         </div>
@@ -2981,8 +3188,10 @@ export default function App() {
 
                           <p style={{ margin: 0, fontSize: '12px', color: 'var(--ink-soft)' }}>
                             {scieloApto
-                              ? `Cumple con los ${scieloTotal} criterios oficiales del SciELO Publishing Schema (metadatos bilingües, normalización institucional, arbitraje y citas).`
-                              : `Se detectaron inconsistencias técnicas (${scieloTotal - scieloPassed} regla(s) pendiente(s)).`}
+                              ? (scieloWarnings > 0
+                                  ? `Apto para SciELO SPS (${scieloWarnings} advertencia(s) no bloqueante(s)).`
+                                  : `Cumple con los ${scieloTotal} criterios oficiales del SciELO Publishing Schema.`)
+                              : `Se detectaron ${scieloErrors} error(es) bloqueante(s)${scieloWarnings > 0 ? ` y ${scieloWarnings} advertencia(s)` : ''}.`}
                           </p>
                           <button
                             type="button"
@@ -2994,24 +3203,38 @@ export default function App() {
                           </button>
                           {showScieloDetails && (
                             <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                              {scieloChecks.map(c => (
+                              {scieloChecks.map(c => {
+                                const isWarn = !c.cumplido && c.severidad === 'WARNING'
+                                return (
                                 <div key={c.codigo} style={{
                                   padding: '6px 8px',
                                   borderRadius: '4px',
-                                  background: c.cumplido ? '#fdf9f9' : '#fee2e2',
-                                  border: `1px solid ${c.cumplido ? '#ecdada' : '#ef4444'}`,
-                                  borderLeft: c.cumplido ? '1px solid #ecdada' : '4px solid #dc2626',
+                                  background: c.cumplido ? '#fdf9f9' : (isWarn ? '#fffbeb' : '#fee2e2'),
+                                  border: `1px solid ${c.cumplido ? '#ecdada' : (isWarn ? '#f59e0b' : '#ef4444')}`,
+                                  borderLeft: c.cumplido ? '1px solid #ecdada' : `4px solid ${isWarn ? '#d97706' : '#dc2626'}`,
                                   fontSize: '11.5px'
                                 }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: c.cumplido ? '#800000' : '#b91c1c' }}>
-                                    <span>{c.cumplido ? '✓' : '✕'}</span>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: c.cumplido ? '#800000' : (isWarn ? '#b45309' : '#b91c1c') }}>
+                                    <span>{c.cumplido ? '✓' : (isWarn ? '⚠' : '✕')}</span>
                                     <span>[{c.codigo}] {c.nombre}</span>
+                                    {!c.cumplido && (
+                                      <span style={{
+                                        fontSize: '9.5px',
+                                        padding: '1px 5px',
+                                        borderRadius: '3px',
+                                        background: isWarn ? '#fef3c7' : '#fecaca',
+                                        color: isWarn ? '#92400e' : '#991b1b',
+                                        fontFamily: "'JetBrains Mono', monospace"
+                                      }}>
+                                        {isWarn ? 'WARNING' : 'ERROR'}
+                                      </span>
+                                    )}
                                   </div>
-                                  <div style={{ fontSize: '11px', color: c.cumplido ? 'var(--ink-soft)' : '#7f1d1d', marginTop: '2px', paddingLeft: '14px' }}>
+                                  <div style={{ fontSize: '11px', color: c.cumplido ? 'var(--ink-soft)' : (isWarn ? '#78350f' : '#7f1d1d'), marginTop: '2px', paddingLeft: '14px' }}>
                                     {c.detalle}
                                   </div>
                                 </div>
-                              ))}
+                              )})}
                             </div>
                           )}
                         </div>

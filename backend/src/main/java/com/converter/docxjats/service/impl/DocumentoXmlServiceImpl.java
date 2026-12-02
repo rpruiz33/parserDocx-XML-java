@@ -1,6 +1,7 @@
 package com.converter.docxjats.service.impl;
 
 import com.converter.docxjats.dto.DocumentoXmlResumenDto;
+import com.converter.docxjats.entity.Articulo;
 import com.converter.docxjats.entity.DocumentoXml;
 import com.converter.docxjats.repository.DocumentoXmlRepository;
 import com.converter.docxjats.service.interfaces.IDocumentoXmlService;
@@ -30,6 +31,11 @@ public class DocumentoXmlServiceImpl implements IDocumentoXmlService {
 
     @Override
     public DocumentoXml guardar(String nombreArchivo, String codigoArticulo, String contenidoXml, boolean esValido, String usuarioCreador) {
+        return guardar(nombreArchivo, codigoArticulo, contenidoXml, esValido, usuarioCreador, null);
+    }
+
+    @Override
+    public DocumentoXml guardar(String nombreArchivo, String codigoArticulo, String contenidoXml, boolean esValido, String usuarioCreador, Articulo articulo) {
         if (contenidoXml == null || contenidoXml.isBlank()) {
             throw new IllegalArgumentException("El contenido XML no puede estar vacío.");
         }
@@ -37,6 +43,9 @@ public class DocumentoXmlServiceImpl implements IDocumentoXmlService {
         DocumentoXml entidad = new DocumentoXml(archivo, codigoArticulo, contenidoXml, esValido);
         if (usuarioCreador != null && !usuarioCreador.isBlank()) {
             entidad.setUsuarioCreador(usuarioCreador.trim());
+        }
+        if (articulo != null) {
+            entidad.setArticulo(articulo);
         }
         return repository.save(entidad);
     }
@@ -70,6 +79,8 @@ public class DocumentoXmlServiceImpl implements IDocumentoXmlService {
                         doc.getCodigoArticulo(),
                         doc.isEsValido(),
                         doc.getUsuarioCreador(),
+                        doc.getArticulo() != null ? doc.getArticulo().getId() : null,
+                        doc.getArticulo() != null ? doc.getArticulo().getNombreArchivo() : null,
                         doc.getFechaCreacion()
                 ))
                 .toList();

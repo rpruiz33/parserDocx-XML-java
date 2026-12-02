@@ -249,6 +249,16 @@ public class JatsControllerTest {
         mockMvc.perform(get("/api/documentos")
                         .header("Authorization", "Bearer " + editorToken))
                 .andExpect(status().isOk());
+
+        // Artículos Word: sin sesión -> 401; Admin o Editor -> 200 OK
+        mockMvc.perform(get("/api/articulos"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/articulos")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/articulos")
+                        .header("Authorization", "Bearer " + editorToken))
+                .andExpect(status().isOk());
     }
 
     @Test

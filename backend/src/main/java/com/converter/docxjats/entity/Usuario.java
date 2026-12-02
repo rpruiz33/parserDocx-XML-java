@@ -41,6 +41,15 @@ public class Usuario {
     @Column(name = "avatar_url", length = 500)
     private String avatarUrl;
 
+    @Column(name = "doi", length = 150)
+    private String doi;
+
+    @Column(name = "otra_revista", nullable = false)
+    private boolean otraRevista = false;
+
+    @Column(name = "orcid", length = 100)
+    private String orcid;
+
     @Column(name = "activo", nullable = false)
     private boolean activo = true;
 
@@ -148,6 +157,30 @@ public class Usuario {
 
     public void setFechaCreacion(LocalDateTime fechaCreacion) {
         this.fechaCreacion = fechaCreacion;
+    }
+
+    public String getDoi() {
+        return doi;
+    }
+
+    public void setDoi(String doi) {
+        this.doi = doi;
+    }
+
+    public boolean isOtraRevista() {
+        return otraRevista;
+    }
+
+    public void setOtraRevista(boolean otraRevista) {
+        this.otraRevista = otraRevista;
+    }
+
+    public String getOrcid() {
+        return orcid;
+    }
+
+    public void setOrcid(String orcid) {
+        this.orcid = orcid;
     }
 }
 

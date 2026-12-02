@@ -17,6 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class AuthTokenManager {
 
+    private static final long SESSION_TTL_MS = 8 * 60 * 60 * 1000L; // 8 horas
+
     private final SecureRandom secureRandom = new SecureRandom();
     private final Map<String, UserSession> activeSessions = new ConcurrentHashMap<>();
 
@@ -63,14 +65,20 @@ public class AuthTokenManager {
     }
 
     /**
-     * Obtiene la sesión activa correspondiente al token.
+     * Obtiene la sesión activa correspondiente al token, invalidándola si expiró.
      */
     public UserSession getSession(String token) {
         if (token == null) return null;
         if (token.startsWith("Bearer ")) {
             token = token.substring(7).trim();
         }
-        return activeSessions.get(token);
+        UserSession session = activeSessions.get(token);
+        if (session == null) return null;
+        if (System.currentTimeMillis() - session.timestamp() > SESSION_TTL_MS) {
+            activeSessions.remove(token);
+            return null;
+        }
+        return session;
     }
 
     /**

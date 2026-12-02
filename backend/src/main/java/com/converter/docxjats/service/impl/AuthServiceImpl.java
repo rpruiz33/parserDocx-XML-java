@@ -32,7 +32,7 @@ public class AuthServiceImpl implements IAuthService {
             Usuario editor = new Usuario(
                     "editor",
                     tokenManager.hashPassword("editor123"),
-                    "Editor Científico UNLa",
+                    "Editor Colectivo · Salud Colectiva",
                     "editor@unla.edu.ar",
                     "ROLE_EDITOR"
             );
@@ -102,12 +102,36 @@ public class AuthServiceImpl implements IAuthService {
         }
         String email = request.getEmail() != null ? request.getEmail().trim().toLowerCase() : "";
         String password = request.getPassword() != null ? request.getPassword().trim() : "";
+        String rawDoi = request.getDoi() != null ? request.getDoi().trim() : "";
+        boolean otraRevista = request.isOtraRevista();
+        String rawOrcid = request.getOrcid() != null ? request.getOrcid().trim() : "";
 
         if (email.isEmpty() || !email.contains("@")) {
             throw new IllegalArgumentException("Ingresá un correo electrónico válido");
         }
         if (password.length() < 6) {
             throw new IllegalArgumentException("La contraseña debe tener al menos 6 caracteres");
+        }
+
+        // Sanitizar y validar DOI
+        String doi = rawDoi.replaceFirst("^https?://(dx\\.)?doi\\.org/", "").trim();
+        if (doi.isEmpty() || !doi.startsWith("10.") || !doi.contains("/") || doi.matches(".*\\s+.*")) {
+            throw new IllegalArgumentException("Ingresá un DOI válido (ej. 10.18294/sc.2026.5939)");
+        }
+
+        // Si pertenece a otra revista, exigir y normalizar ORCID
+        String orcid = null;
+        if (otraRevista) {
+            String orcidId = rawOrcid.replaceFirst("^https?://orcid\\.org/", "").trim();
+            if (!orcidId.matches("^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$")) {
+                throw new IllegalArgumentException("Si pertenecés a otra revista, el ORCID es obligatorio (formato 0000-0000-0000-000X)");
+            }
+            orcid = "https://orcid.org/" + orcidId;
+        } else if (!rawOrcid.isEmpty()) {
+            String orcidId = rawOrcid.replaceFirst("^https?://orcid\\.org/", "").trim();
+            if (orcidId.matches("^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$")) {
+                orcid = "https://orcid.org/" + orcidId;
+            }
         }
 
         if (usuarioRepository.existsByEmail(email)) {
@@ -141,6 +165,9 @@ public class AuthServiceImpl implements IAuthService {
                 "ROLE_EDITOR"
         );
         nuevo.setAuthProvider("LOCAL");
+        nuevo.setDoi(doi);
+        nuevo.setOtraRevista(otraRevista);
+        nuevo.setOrcid(orcid);
         Usuario guardado = usuarioRepository.save(nuevo);
 
         String token = tokenManager.createSessionToken(

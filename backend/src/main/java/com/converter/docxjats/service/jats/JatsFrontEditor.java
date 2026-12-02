@@ -729,12 +729,7 @@ public final class JatsFrontEditor {
     }
 
     private static Document parse(String xml) throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        factory.setNamespaceAware(false);
-        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-        factory.setExpandEntityReferences(false);
-        DocumentBuilder builder = factory.newDocumentBuilder();
-        builder.setEntityResolver((publicId, systemId) -> new InputSource(new StringReader("")));
+        DocumentBuilder builder = com.converter.docxjats.security.SecureXmlParserFactory.newSecureDocumentBuilder(false);
         return builder.parse(new InputSource(new StringReader(xml)));
     }
 

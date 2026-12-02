@@ -1,11 +1,11 @@
 package com.converter.docxjats.service.jats;
 
+import com.converter.docxjats.security.SecureXmlParserFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,10 +16,7 @@ public class JatsValidator {
     public static ValidationResult validate(String xmlContent) {
         List<String> errors = new ArrayList<>();
         try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setNamespaceAware(true);
-            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-            DocumentBuilder builder = factory.newDocumentBuilder();
+            DocumentBuilder builder = SecureXmlParserFactory.newSecureDocumentBuilder(true);
             Document doc = builder.parse(new InputSource(new StringReader(xmlContent)));
 
             String rootName = doc.getDocumentElement().getNodeName();

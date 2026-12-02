@@ -1,6 +1,7 @@
 package com.converter.docxjats.service.interfaces;
 
 import com.converter.docxjats.dto.DocumentoXmlResumenDto;
+import com.converter.docxjats.entity.Articulo;
 import com.converter.docxjats.entity.DocumentoXml;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,11 @@ public interface IDocumentoXmlService {
      * Guarda un nuevo documento XML en la base de datos registrando el usuario creador.
      */
     DocumentoXml guardar(String nombreArchivo, String codigoArticulo, String contenidoXml, boolean esValido, String usuarioCreador);
+
+    /**
+     * Guarda un nuevo documento XML en la base de datos vinculado a un artículo Word (.docx).
+     */
+    DocumentoXml guardar(String nombreArchivo, String codigoArticulo, String contenidoXml, boolean esValido, String usuarioCreador, Articulo articulo);
 
     /**
      * Recupera un documento XML por su identificador primario.

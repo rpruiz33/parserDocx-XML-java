@@ -1786,7 +1786,7 @@ footer.credit {
 /* Centro de Calidad y Stylecheckers */
 .quality-sheet {
   background: #ffffff;
-  border-top-color: #2b6cb0;
+  border-top-color: var(--accent-dark);
 }
 
 .quality-header {

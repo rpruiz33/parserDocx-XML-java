@@ -82,6 +82,8 @@ public class AuthControllerTest {
         com.converter.docxjats.dto.RegisterRequest req = new com.converter.docxjats.dto.RegisterRequest();
         req.setEmail(testEmail);
         req.setPassword("password123");
+        req.setDoi("10.18294/sc.2026.5939");
+        req.setOtraRevista(false);
 
         ResponseEntity<AuthResponse> response = restTemplate.postForEntity(
                 getBaseUrl() + "/register",
@@ -94,5 +96,30 @@ public class AuthControllerTest {
         assertThat(response.getBody().getToken()).isNotEmpty();
         assertThat(response.getBody().getEmail()).isEqualTo(testEmail);
         assertThat(response.getBody().getAuthProvider()).isEqualTo("LOCAL");
+    }
+
+    @Test
+    public void testRegisterOtraRevistaRequiresOrcid() {
+        String testEmail = "otra_rev_" + System.currentTimeMillis() + "@externa.edu";
+        com.converter.docxjats.dto.RegisterRequest reqSinOrcid = new com.converter.docxjats.dto.RegisterRequest();
+        reqSinOrcid.setEmail(testEmail);
+        reqSinOrcid.setPassword("password123");
+        reqSinOrcid.setDoi("10.18294/sc.2026.6032");
+        reqSinOrcid.setOtraRevista(true);
+
+        ResponseEntity<String> badResponse = restTemplate.postForEntity(
+                getBaseUrl() + "/register",
+                reqSinOrcid,
+                String.class
+        );
+        assertThat(badResponse.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        reqSinOrcid.setOrcid("0000-0002-1825-0097");
+        ResponseEntity<AuthResponse> okResponse = restTemplate.postForEntity(
+                getBaseUrl() + "/register",
+                reqSinOrcid,
+                AuthResponse.class
+        );
+        assertThat(okResponse.getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 }

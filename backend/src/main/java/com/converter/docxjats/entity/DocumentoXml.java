@@ -35,6 +35,11 @@ public class DocumentoXml {
     @Column(name = "usuario_creador", length = 100)
     private String usuarioCreador;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "articulo_id", foreignKey = @ForeignKey(name = "fk_documento_xml_articulo"))
+    private Articulo articulo;
+
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
@@ -104,6 +109,14 @@ public class DocumentoXml {
 
     public void setUsuarioCreador(String usuarioCreador) {
         this.usuarioCreador = usuarioCreador;
+    }
+
+    public Articulo getArticulo() {
+        return articulo;
+    }
+
+    public void setArticulo(Articulo articulo) {
+        this.articulo = articulo;
     }
 }
 

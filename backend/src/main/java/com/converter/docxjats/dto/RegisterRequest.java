@@ -5,6 +5,9 @@ public class RegisterRequest {
     private String password;
     private String nombreCompleto;
     private String email;
+    private String doi;
+    private boolean otraRevista;
+    private String orcid;
 
     public RegisterRequest() {}
 
@@ -45,6 +48,30 @@ public class RegisterRequest {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getDoi() {
+        return doi;
+    }
+
+    public void setDoi(String doi) {
+        this.doi = doi;
+    }
+
+    public boolean isOtraRevista() {
+        return otraRevista;
+    }
+
+    public void setOtraRevista(boolean otraRevista) {
+        this.otraRevista = otraRevista;
+    }
+
+    public String getOrcid() {
+        return orcid;
+    }
+
+    public void setOrcid(String orcid) {
+        this.orcid = orcid;
     }
 }
 

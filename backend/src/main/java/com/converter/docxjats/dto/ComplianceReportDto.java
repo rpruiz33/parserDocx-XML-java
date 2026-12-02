@@ -28,6 +28,11 @@ public record ComplianceReportDto(
             String codigo,
             String nombre,
             boolean cumplido,
-            String detalle
-    ) {}
+            String detalle,
+            String severidad
+    ) {
+        public CheckItem(String codigo, String nombre, boolean cumplido, String detalle) {
+            this(codigo, nombre, cumplido, detalle, "ERROR");
+        }
+    }
 }

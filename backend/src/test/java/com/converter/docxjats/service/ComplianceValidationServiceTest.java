@@ -96,9 +96,9 @@ public class ComplianceValidationServiceTest {
             """;
 
         ComplianceReportDto report = service.auditCompliance(completeXml);
-        assertThat(report.checksPmc().size(), is(40));
-        assertThat(report.checksScielo().size(), is(32));
-        assertThat(report.checksRedalyc().size(), is(32));
+        assertThat(report.checksPmc().size(), is(120));
+        assertThat(report.checksScielo().size(), is(90));
+        assertThat(report.checksRedalyc().size(), is(90));
         assertThat(report.pmcApto(), is(true));
         assertThat(report.scieloApto(), is(true));
         assertThat(report.redalycApto(), is(true));

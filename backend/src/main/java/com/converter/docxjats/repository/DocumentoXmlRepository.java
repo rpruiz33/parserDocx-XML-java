@@ -18,5 +18,7 @@ public interface DocumentoXmlRepository extends JpaRepository<DocumentoXml, Long
     Optional<DocumentoXml> findTopByCodigoArticuloOrderByIdDesc(String codigoArticulo);
 
     List<DocumentoXml> findAllByOrderByIdDesc();
+
+    List<DocumentoXml> findByArticuloId(Long articuloId);
 }
 

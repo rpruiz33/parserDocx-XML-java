@@ -1,10 +1,12 @@
 package com.converter.docxjats.controller;
 
-import com.converter.docxjats.dto.DocumentoXmlResumenDto;
+import com.converter.docxjats.dto.ComplianceReportDto;
+import com.converter.docxjats.entity.DocumentoXml;
 import com.converter.docxjats.entity.Usuario;
 import com.converter.docxjats.repository.UsuarioRepository;
 import com.converter.docxjats.security.AuthTokenManager;
 import com.converter.docxjats.security.EditorAccessGuard;
+import com.converter.docxjats.service.interfaces.IComplianceValidationService;
 import com.converter.docxjats.service.interfaces.IDocumentoXmlService;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.springframework.http.ResponseEntity;
@@ -26,13 +28,16 @@ public class AdminController {
     private final UsuarioRepository usuarioRepository;
     private final IDocumentoXmlService documentoService;
     private final EditorAccessGuard accessGuard;
+    private final IComplianceValidationService complianceService;
 
     public AdminController(UsuarioRepository usuarioRepository,
                            IDocumentoXmlService documentoService,
-                           EditorAccessGuard accessGuard) {
+                           EditorAccessGuard accessGuard,
+                           IComplianceValidationService complianceService) {
         this.usuarioRepository = usuarioRepository;
         this.documentoService = documentoService;
         this.accessGuard = accessGuard;
+        this.complianceService = complianceService;
     }
 
     @GetMapping("/usuarios")
@@ -115,12 +120,33 @@ public class AdminController {
         ResponseEntity<?> accessError = accessGuard.checkAdmin(authHeader);
         if (accessError != null) return accessError;
 
-        List<DocumentoXmlResumenDto> docs = documentoService.listarResumenes();
+        List<DocumentoXml> docs = documentoService.listarTodos();
         List<Usuario> usuarios = usuarioRepository.findAll();
 
         long totalDocs = docs.size();
-        long docsValidos = docs.stream().filter(DocumentoXmlResumenDto::esValido).count();
+        long docsValidos = 0;
+        double sumPmc = 0;
+        double sumScielo = 0;
+
+        for (DocumentoXml doc : docs) {
+            ComplianceReportDto report = complianceService.auditCompliance(doc.getContenidoXml());
+            if (report.pmcApto() && report.scieloApto()) {
+                docsValidos++;
+            }
+            long pmcOk = report.checksPmc().stream().filter(ComplianceReportDto.CheckItem::cumplido).count();
+            long pmcTotal = report.checksPmc().size();
+            sumPmc += pmcTotal > 0 ? (pmcOk * 100.0 / pmcTotal) : 0;
+
+            long sciOk = report.checksScielo().stream().filter(ComplianceReportDto.CheckItem::cumplido).count();
+            long sciTotal = report.checksScielo().size();
+            sumScielo += sciTotal > 0 ? (sciOk * 100.0 / sciTotal) : 0;
+        }
+
         long docsConErrores = totalDocs - docsValidos;
+        int promedioPmc = totalDocs > 0 ? (int) Math.round(sumPmc / totalDocs) : 0;
+        int promedioScielo = totalDocs > 0 ? (int) Math.round(sumScielo / totalDocs) : 0;
+        int promedioGlobal = totalDocs > 0 ? (int) Math.round((sumPmc + sumScielo) / (2.0 * totalDocs)) : 0;
+
         long totalUsuarios = usuarios.size();
         long editoresActivos = usuarios.stream().filter(u -> u.isActivo() && "ROLE_EDITOR".equalsIgnoreCase(u.getRol())).count();
         long adminsActivos = usuarios.stream().filter(u -> u.isActivo() && "ROLE_ADMIN".equalsIgnoreCase(u.getRol())).count();
@@ -129,6 +155,9 @@ public class AdminController {
                 "totalDocumentos", totalDocs,
                 "documentosValidos", docsValidos,
                 "documentosConErrores", docsConErrores,
+                "promedioEfectividadPmc", promedioPmc,
+                "promedioEfectividadScielo", promedioScielo,
+                "promedioEfectividadGlobal", promedioGlobal,
                 "totalUsuarios", totalUsuarios,
                 "editoresActivos", editoresActivos,
                 "adminsActivos", adminsActivos
