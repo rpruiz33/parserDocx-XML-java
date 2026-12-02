@@ -1,5 +1,6 @@
 package com.converter.docxjats.controller;
 
+import com.converter.docxjats.security.AuthTokenManager;
 import com.converter.docxjats.service.jats.JatsFrontBuilder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,9 @@ public class JatsControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private AuthTokenManager authTokenManager;
 
     @Test
     public void testGetJatsForArticle6032() throws Exception {
@@ -196,17 +200,60 @@ public class JatsControllerTest {
 
     @Test
     public void testConvertControllerRejectsEmptyOrNonDocxFile() throws Exception {
+        String editorToken = authTokenManager.createSessionToken(1L, "editor", "Editor Test", "ROLE_EDITOR");
         org.springframework.mock.web.MockMultipartFile textFile =
                 new org.springframework.mock.web.MockMultipartFile("file", "documento.txt", "text/plain", "texto plano".getBytes());
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/convert/preview")
-                        .file(textFile))
+                        .file(textFile)
+                        .header("Authorization", "Bearer " + editorToken))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("El archivo debe tener extensión .docx"));
     }
 
     @Test
+    public void testConvertAndEditRequireEditorRole() throws Exception {
+        org.springframework.mock.web.MockMultipartFile docxFile =
+                new org.springframework.mock.web.MockMultipartFile("file", "documento.docx", "application/octet-stream", new byte[]{1, 2, 3});
+
+        // Sin sesión -> 401 Unauthorized
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/convert/preview")
+                        .file(docxFile))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(post("/api/convert/apply-front")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"xml\": \"<article/>\", \"front\": {}}"))
+                .andExpect(status().isUnauthorized());
+
+        // Con rol ADMIN (no EDITOR) -> 403 Forbidden
+        String adminToken = authTokenManager.createSessionToken(2L, "admin", "Admin Test", "ROLE_ADMIN");
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/convert/preview")
+                        .file(docxFile)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/convert/apply-front")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"xml\": \"<article/>\", \"front\": {}}"))
+                .andExpect(status().isForbidden());
+
+        // Documentos guardados: sin sesión -> 401; Admin o Editor -> 200 OK
+        String editorToken = authTokenManager.createSessionToken(1L, "editor", "Editor Test", "ROLE_EDITOR");
+        mockMvc.perform(get("/api/documentos"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/documentos")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/documentos")
+                        .header("Authorization", "Bearer " + editorToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     public void testFrontEditControllerEndpoints() throws Exception {
+        String editorToken = authTokenManager.createSessionToken(1L, "editor", "Editor Test", "ROLE_EDITOR");
         String baseXml = """
             <?xml version="1.0" encoding="UTF-8"?>
             <article article-type="research-article" dtd-version="1.1" specific-use="sps-1.9" xml:lang="es">
@@ -225,6 +272,7 @@ public class JatsControllerTest {
 
         // Test /api/convert/front-fields
         mockMvc.perform(post("/api/convert/front-fields")
+                        .header("Authorization", "Bearer " + editorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"xml\": " + new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(baseXml) + "}"))
                 .andExpect(status().isOk())
@@ -243,6 +291,7 @@ public class JatsControllerTest {
             """.formatted(new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(baseXml));
 
         mockMvc.perform(post("/api/convert/apply-front")
+                        .header("Authorization", "Bearer " + editorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isOk())

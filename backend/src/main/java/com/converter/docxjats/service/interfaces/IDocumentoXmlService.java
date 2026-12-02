@@ -16,6 +16,11 @@ public interface IDocumentoXmlService {
     DocumentoXml guardar(String nombreArchivo, String codigoArticulo, String contenidoXml, boolean esValido);
 
     /**
+     * Guarda un nuevo documento XML en la base de datos registrando el usuario creador.
+     */
+    DocumentoXml guardar(String nombreArchivo, String codigoArticulo, String contenidoXml, boolean esValido, String usuarioCreador);
+
+    /**
      * Recupera un documento XML por su identificador primario.
      */
     Optional<DocumentoXml> obtenerPorId(Long id);

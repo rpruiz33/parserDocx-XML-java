@@ -2,6 +2,7 @@ package com.converter.docxjats.controller;
 
 import com.converter.docxjats.dto.FrontEditResult;
 import com.converter.docxjats.dto.FrontFields;
+import com.converter.docxjats.security.EditorAccessGuard;
 import com.converter.docxjats.service.interfaces.IFrontEditService;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -19,16 +20,22 @@ import java.util.Map;
 public class FrontEditController {
 
     private final IFrontEditService frontEditService;
+    private final EditorAccessGuard editorAccessGuard;
 
-    public FrontEditController(IFrontEditService frontEditService) {
+    public FrontEditController(IFrontEditService frontEditService, EditorAccessGuard editorAccessGuard) {
         this.frontEditService = frontEditService;
+        this.editorAccessGuard = editorAccessGuard;
     }
 
     /**
      * Extrae del XML los campos editables del front para precargar el formulario.
      */
     @PostMapping(value = "/front-fields", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> frontFields(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> frontFields(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody Map<String, String> body) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkEditor(authHeader);
+        if (accessError != null) return accessError;
         String xml = body != null ? body.get("xml") : null;
         try {
             FrontFields fields = frontEditService.extractFields(xml);
@@ -45,7 +52,11 @@ public class FrontEditController {
      * Aplica los campos editados sobre el XML y devuelve el XML actualizado con validación.
      */
     @PostMapping(value = "/apply-front", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> applyFront(@RequestBody ApplyFrontRequest request) {
+    public ResponseEntity<?> applyFront(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody ApplyFrontRequest request) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkEditor(authHeader);
+        if (accessError != null) return accessError;
         String xml = request != null ? request.xml() : null;
         FrontFields fields = request != null ? request.front() : null;
         try {
@@ -63,7 +74,11 @@ public class FrontEditController {
      * Descarga como .xml un XML ya editado.
      */
     @PostMapping(value = "/export-xml", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> exportXml(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> exportXml(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody Map<String, String> body) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkEditor(authHeader);
+        if (accessError != null) return accessError;
         String xml = body != null ? body.get("xml") : null;
         String filename = body != null ? body.get("filename") : null;
         try {

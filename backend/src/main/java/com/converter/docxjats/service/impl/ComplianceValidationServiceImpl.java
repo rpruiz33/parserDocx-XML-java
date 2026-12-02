@@ -406,9 +406,77 @@ public class ComplianceValidationServiceImpl implements IComplianceValidationSer
                 xrefBibrOk ? "Todas las citas en el texto enlazan con una referencia <ref id> existente." : "Hay citas en el texto (<xref ref-type=\"bibr\">) que apuntan a IDs inexistentes."));
 
         // PMC-30: Ausencia de entidades HTML prohibidas
-        boolean entitiesOk = !rawXml.contains("&nbsp;") && !rawXml.contains("&copy;");
+        boolean entitiesOk = hasCleanXmlEntities(rawXml);
         checks.add(new CheckItem("PMC-30", "Codificación de Entidades XML (UTF-8)", entitiesOk,
                 entitiesOk ? "Entidades XML limpias y compatibles UTF-8." : "Se encontraron entidades HTML prohibidas (ej. &nbsp;, &copy;)."));
+
+        // PMC-31: Declaración DOCTYPE JATS/NLM
+        boolean doctypeOk = rawXml.contains("<!DOCTYPE article") && (rawXml.contains("JATS") || rawXml.contains("NLM"));
+        checks.add(new CheckItem("PMC-31", "Declaración DOCTYPE JATS/NLM", doctypeOk,
+                doctypeOk ? "Declaración <!DOCTYPE article> conforme a NLM/JATS." : "Falta declaración <!DOCTYPE article> apuntando al DTD NLM/JATS."));
+
+        // PMC-32: Todos los <contrib> con <name> o <collab>
+        boolean contribNameOk = true;
+        for (int i = 0; i < contribs.getLength(); i++) {
+            Element el = (Element) contribs.item(i);
+            if (el.getElementsByTagName("name").getLength() == 0 && el.getElementsByTagName("collab").getLength() == 0) {
+                contribNameOk = false;
+                break;
+            }
+        }
+        checks.add(new CheckItem("PMC-32", "Estructura de Autores (<name> o <collab>)", contribNameOk,
+                contribNameOk ? "Todos los colaboradores poseen <name> o <collab>." : "Se detectaron elementos <contrib> sin <name> ni <collab>."));
+
+        // PMC-33: Atributo pub-type o publication-format en <pub-date>
+        boolean pubDateTypeOk = pubDates.getLength() > 0;
+        for (int i = 0; i < pubDates.getLength(); i++) {
+            Element pd = (Element) pubDates.item(i);
+            String pt = pd.getAttribute("pub-type");
+            String pf = pd.getAttribute("publication-format");
+            String dt = pd.getAttribute("date-type");
+            if (pt.isBlank() && pf.isBlank() && dt.isBlank()) {
+                pubDateTypeOk = false;
+                break;
+            }
+        }
+        checks.add(new CheckItem("PMC-33", "Tipo de Fecha de Publicación (pub-type)", pubDateTypeOk,
+                pubDateTypeOk ? "Bloques <pub-date> con atributo pub-type/publication-format válido." : "Falta atributo pub-type o publication-format en <pub-date>."));
+
+        // PMC-34: Figuras con ID único y rótulo/leyenda (<label> o <caption>)
+        boolean figMetaOk = validateVisualElements(figs, true);
+        checks.add(new CheckItem("PMC-34", "Rótulos y Leyendas en Figuras (<label>/<caption>)", figMetaOk,
+                figMetaOk ? "Figuras con ID único y rótulo/leyenda." : "Hay <fig> sin atributo id único o sin <label>/<caption>."));
+
+        // PMC-35: Tablas con filas <tr> y rótulo/leyenda (<label> o <caption>)
+        boolean tableStructOk = validateVisualElements(tables, true) && validateTableRows(tables);
+        checks.add(new CheckItem("PMC-35", "Estructura Interna de Tablas (<tr> y <label>)", tableStructOk,
+                tableStructOk ? "Tablas con filas <tr> válidas y rótulo/leyenda." : "Hay <table-wrap> sin id único, sin <label>/<caption> o sin filas <tr>."));
+
+        // PMC-36: Referencias cruzadas de figuras/tablas sin enlaces rotos
+        Set<String> allIds = collectAllElementIds(doc);
+        boolean visualXrefOk = validateXrefsExist(doc, allIds, Set.of("fig", "table"));
+        checks.add(new CheckItem("PMC-36", "Referencias Cruzadas de Figuras/Tablas (<xref>)", visualXrefOk,
+                visualXrefOk ? "Todas las referencias a figuras y tablas enlazan correctamente." : "Hay <xref ref-type=\"fig|table\"> que apuntan a IDs inexistentes."));
+
+        // PMC-37: Nombres y rutas válidas en <graphic xlink:href>
+        boolean graphicHrefOk = validateGraphicHrefs(doc);
+        checks.add(new CheckItem("PMC-37", "Nombres de Archivo en <graphic xlink:href>", graphicHrefOk,
+                graphicHrefOk ? "Rutas de imágenes limpias y relativas." : "Hay <graphic xlink:href> con espacios o rutas locales absolutas (C:\\, file://)."));
+
+        // PMC-38: Sin párrafos ni secciones vacías
+        boolean noEmptyNodesOk = !hasEmptyParagraphsOrSections(doc);
+        checks.add(new CheckItem("PMC-38", "Sin Párrafos ni Secciones Vacías (<p>, <sec>)", noEmptyNodesOk,
+                noEmptyNodesOk ? "No se detectaron párrafos ni secciones vacías." : "Se detectaron elementos <p> o <sec> completamente vacíos."));
+
+        // PMC-39: Enlaces externos válidos (<ext-link>)
+        boolean extLinksOk = validateExtLinks(doc);
+        checks.add(new CheckItem("PMC-39", "Enlaces Externos Válidos (<ext-link>)", extLinksOk,
+                extLinksOk ? "Todos los <ext-link> poseen tipo y URI válidos." : "Hay <ext-link> sin ext-link-type o sin xlink:href con URI válida."));
+
+        // PMC-40: Códigos de idioma ISO en traducciones y palabras clave
+        boolean transLangsOk = validateTranslatedLangAttributes(doc);
+        checks.add(new CheckItem("PMC-40", "Códigos de Idioma ISO en Traducciones (xml:lang)", transLangsOk,
+                transLangsOk ? "Atributos xml:lang en traducciones conformes a ISO 639-1." : "Hay <trans-title>, <trans-abstract> o <kwd-group> con xml:lang inválido."));
 
         return checks;
     }
@@ -718,6 +786,248 @@ public class ComplianceValidationServiceImpl implements IComplianceValidationSer
         checks.add(new CheckItem("SCI-23", "Disponibilidad de Datos de Investigación (data-availability)", dataAvailOk,
                 dataAvailOk ? "Declaración de datos de investigación presente." : "Criterio de ciencia abierta SciELO/JATS4R: incluir disponibilidad de datos."));
 
+        // SCI-24: Versión del Esquema SciELO (specific-use="sps-1.x")
+        Element root = doc.getDocumentElement();
+        String specificUse = root != null ? root.getAttribute("specific-use") : "";
+        boolean spsOk = specificUse != null && specificUse.matches("^sps-1\\.\\d+$");
+        checks.add(new CheckItem("SCI-24", "Versión del Esquema SciELO (specific-use)", spsOk,
+                spsOk ? "Esquema SciELO declarado: " + specificUse : "SciELO SPS exige atributo specific-use=\"sps-1.9\" o \"sps-1.10\" en <article>."));
+
+        // SCI-25: Metadatos de Revista (<journal-id> e <issn pub-type>)
+        boolean jMetaOk = doc.getElementsByTagName("journal-id").getLength() > 0 && hasValidTypedIssn(doc);
+        checks.add(new CheckItem("SCI-25", "Metadatos de Revista (<journal-id> e <issn>)", jMetaOk,
+                jMetaOk ? "Identificador de revista e ISSN con pub-type válido." : "SciELO SPS exige <journal-id> e <issn pub-type=\"epub|ppub\"> válido."));
+
+        // SCI-26: Fecha de Publicación y Numeración (<pub-date>, <volume>, <elocation-id>/<fpage>)
+        boolean pubNumOk = hasValidPubDateAndNumbering(doc);
+        checks.add(new CheckItem("SCI-26", "Fecha de Publicación y Numeración (<pub-date>/<volume>)", pubNumOk,
+                pubNumOk ? "Fecha de publicación y numeración presentes." : "SciELO SPS exige <pub-date> con <year>, <volume> y <elocation-id> o <fpage>."));
+
+        // SCI-27: ORCID en Formato URL Canónica
+        boolean scieloOrcidOk = hasValidCanonicalOrcids(doc);
+        checks.add(new CheckItem("SCI-27", "ORCID Canónico en Autores (https://orcid.org/)", scieloOrcidOk,
+                scieloOrcidOk ? "ORCIDs conformes con URL HTTPS canónica." : "SciELO SPS exige ORCID con formato https://orcid.org/0000-0000-0000-000X."));
+
+        // SCI-28: Figuras y Tablas con <label> y <caption>
+        NodeList figs = doc.getElementsByTagName("fig");
+        NodeList tableWraps = doc.getElementsByTagName("table-wrap");
+        boolean scieloVisualOk = validateVisualElements(figs, true) && validateVisualElements(tableWraps, true);
+        checks.add(new CheckItem("SCI-28", "Figuras y Tablas con Rótulo y Leyenda (<label>/<caption>)", scieloVisualOk,
+                scieloVisualOk ? "Figuras y tablas con id único y <label>/<caption>." : "SciELO SPS exige id único y <label>/<caption> en cada <fig> y <table-wrap>."));
+
+        // SCI-29: Referencias Cruzadas Sin Enlaces Rotos (<xref>)
+        Set<String> allIds = collectAllElementIds(doc);
+        boolean allXrefsOk = validateXrefsExist(doc, allIds, Set.of("bibr", "fig", "table", "aff"));
+        checks.add(new CheckItem("SCI-29", "Referencias Cruzadas Sin Enlaces Rotos (<xref>)", allXrefsOk,
+                allXrefsOk ? "Todas las referencias cruzadas (<xref>) enlazan con un ID válido." : "Se detectaron <xref> apuntando a IDs inexistentes en el documento."));
+
+        // SCI-30: Financiamiento Estructurado (<funding-group>/<award-group>)
+        NodeList fgs = doc.getElementsByTagName("funding-group");
+        boolean scieloFundingOk = true;
+        for (int i = 0; i < fgs.getLength(); i++) {
+            Element fg = (Element) fgs.item(i);
+            if (fg.getElementsByTagName("award-group").getLength() == 0) {
+                scieloFundingOk = false;
+                break;
+            }
+        }
+        checks.add(new CheckItem("SCI-30", "Financiamiento Estructurado (<funding-group>)", scieloFundingOk,
+                scieloFundingOk ? "Bloques de financiamiento conformes a SPS." : "SciELO SPS rechaza <funding-group> sin <award-group>."));
+
+        // SCI-31: Sin Párrafos ni Secciones Vacías
+        boolean scieloNoEmptyOk = !hasEmptyParagraphsOrSections(doc);
+        checks.add(new CheckItem("SCI-31", "Sin Párrafos ni Secciones Vacías (<p>, <sec>)", scieloNoEmptyOk,
+                scieloNoEmptyOk ? "Estructura de texto limpia sin nodos vacíos." : "Se detectaron elementos <p> o <sec> vacíos en el documento."));
+
+        // SCI-32: Codificación UTF-8 y Entidades Limpias
+        boolean scieloEntitiesOk = hasCleanXmlEntities(rawXml);
+        checks.add(new CheckItem("SCI-32", "Codificación UTF-8 y Entidades XML Limpias", scieloEntitiesOk,
+                scieloEntitiesOk ? "Codificación UTF-8 limpia sin entidades HTML prohibidas." : "Se detectaron entidades HTML prohibidas (ej. &nbsp;, &copy;)."));
+
         return checks;
+    }
+
+    private boolean hasCleanXmlEntities(String rawXml) {
+        return !rawXml.contains("&nbsp;") && !rawXml.contains("&copy;");
+    }
+
+    private Set<String> collectAllElementIds(Document doc) {
+        Set<String> ids = new HashSet<>();
+        NodeList all = doc.getElementsByTagName("*");
+        for (int i = 0; i < all.getLength(); i++) {
+            String id = ((Element) all.item(i)).getAttribute("id");
+            if (id != null && !id.isBlank()) {
+                ids.add(id);
+            }
+        }
+        return ids;
+    }
+
+    private boolean validateXrefsExist(Document doc, Set<String> validIds, Set<String> targetTypes) {
+        NodeList xrefs = doc.getElementsByTagName("xref");
+        for (int i = 0; i < xrefs.getLength(); i++) {
+            Element xr = (Element) xrefs.item(i);
+            String refType = xr.getAttribute("ref-type");
+            if (refType != null && targetTypes.contains(refType.toLowerCase())) {
+                String rid = xr.getAttribute("rid");
+                if (rid == null || rid.isBlank()) {
+                    return false;
+                }
+                // SciELO y JATS permiten múltiples IDs separados por espacio en rid (ej. "aff1 aff2")
+                for (String singleRid : rid.trim().split("\\s+")) {
+                    if (!validIds.contains(singleRid)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean validateVisualElements(NodeList nodes, boolean requireLabelOrCaption) {
+        Set<String> seenIds = new HashSet<>();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            Element el = (Element) nodes.item(i);
+            String id = el.getAttribute("id");
+            if (id == null || id.isBlank() || seenIds.contains(id)) {
+                return false;
+            }
+            seenIds.add(id);
+            if (requireLabelOrCaption) {
+                boolean hasLabel = el.getElementsByTagName("label").getLength() > 0
+                        && !el.getElementsByTagName("label").item(0).getTextContent().isBlank();
+                boolean hasCaption = el.getElementsByTagName("caption").getLength() > 0
+                        && !el.getElementsByTagName("caption").item(0).getTextContent().isBlank();
+                if (!hasLabel && !hasCaption) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean validateTableRows(NodeList tableWraps) {
+        for (int i = 0; i < tableWraps.getLength(); i++) {
+            Element tw = (Element) tableWraps.item(i);
+            NodeList trs = tw.getElementsByTagName("tr");
+            if (trs.getLength() == 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean validateGraphicHrefs(Document doc) {
+        NodeList graphics = doc.getElementsByTagName("graphic");
+        for (int i = 0; i < graphics.getLength(); i++) {
+            Element g = (Element) graphics.item(i);
+            String href = g.getAttribute("xlink:href");
+            if (href == null || href.isBlank() || href.matches(".*\\s+.*")
+                    || href.startsWith("file://") || href.matches("^[A-Za-z]:\\\\.*")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean hasEmptyParagraphsOrSections(Document doc) {
+        NodeList paragraphs = doc.getElementsByTagName("p");
+        for (int i = 0; i < paragraphs.getLength(); i++) {
+            Element p = (Element) paragraphs.item(i);
+            if (p.getTextContent().isBlank() && p.getElementsByTagName("graphic").getLength() == 0
+                    && p.getElementsByTagName("inline-graphic").getLength() == 0
+                    && p.getElementsByTagName("tex-math").getLength() == 0
+                    && p.getElementsByTagName("mml:math").getLength() == 0) {
+                return true;
+            }
+        }
+        NodeList secs = doc.getElementsByTagName("sec");
+        for (int i = 0; i < secs.getLength(); i++) {
+            Element sec = (Element) secs.item(i);
+            if (sec.getTextContent().isBlank() && sec.getElementsByTagName("graphic").getLength() == 0
+                    && sec.getElementsByTagName("table-wrap").getLength() == 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean validateExtLinks(Document doc) {
+        NodeList links = doc.getElementsByTagName("ext-link");
+        for (int i = 0; i < links.getLength(); i++) {
+            Element el = (Element) links.item(i);
+            String type = el.getAttribute("ext-link-type");
+            String href = el.getAttribute("xlink:href");
+            if (type == null || type.isBlank()) {
+                return false;
+            }
+            if (href == null || href.isBlank() || !(href.startsWith("http://") || href.startsWith("https://")
+                    || href.startsWith("mailto:") || href.startsWith("ftp://"))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean validateTranslatedLangAttributes(Document doc) {
+        List<NodeList> lists = List.of(
+                doc.getElementsByTagName("trans-title"),
+                doc.getElementsByTagName("trans-abstract"),
+                doc.getElementsByTagName("kwd-group")
+        );
+        for (NodeList nl : lists) {
+            for (int i = 0; i < nl.getLength(); i++) {
+                Element el = (Element) nl.item(i);
+                String lang = el.getAttribute("xml:lang");
+                if (lang != null && !lang.isBlank() && !lang.matches("^[a-z]{2}(-[A-Za-z]{2,4})?$")) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean hasValidTypedIssn(Document doc) {
+        NodeList issns = doc.getElementsByTagName("issn");
+        for (int i = 0; i < issns.getLength(); i++) {
+            Element el = (Element) issns.item(i);
+            String pubType = el.getAttribute("pub-type");
+            String txt = el.getTextContent().trim();
+            if (!pubType.isBlank() && txt.matches("\\d{4}-\\d{3}[\\dX]")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasValidPubDateAndNumbering(Document doc) {
+        NodeList pubDates = doc.getElementsByTagName("pub-date");
+        boolean dateOk = false;
+        for (int i = 0; i < pubDates.getLength(); i++) {
+            Element pd = (Element) pubDates.item(i);
+            NodeList yrs = pd.getElementsByTagName("year");
+            if (yrs.getLength() > 0 && yrs.item(0).getTextContent().trim().matches("\\d{4}")) {
+                dateOk = true;
+                break;
+            }
+        }
+        boolean hasVol = doc.getElementsByTagName("volume").getLength() > 0;
+        boolean hasNum = doc.getElementsByTagName("elocation-id").getLength() > 0
+                || doc.getElementsByTagName("fpage").getLength() > 0;
+        return dateOk && hasVol && hasNum;
+    }
+
+    private boolean hasValidCanonicalOrcids(Document doc) {
+        NodeList orcids = doc.getElementsByTagName("contrib-id");
+        for (int i = 0; i < orcids.getLength(); i++) {
+            Element el = (Element) orcids.item(i);
+            if ("orcid".equalsIgnoreCase(el.getAttribute("contrib-id-type"))) {
+                String txt = el.getTextContent() != null ? el.getTextContent().trim() : "";
+                if (!txt.matches("^https://orcid\\.org/\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$")) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }

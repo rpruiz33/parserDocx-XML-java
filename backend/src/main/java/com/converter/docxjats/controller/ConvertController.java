@@ -1,6 +1,7 @@
 package com.converter.docxjats.controller;
 
 import com.converter.docxjats.dto.ConversionPreviewDto;
+import com.converter.docxjats.security.EditorAccessGuard;
 import com.converter.docxjats.service.interfaces.IDocxService;
 import com.converter.docxjats.service.interfaces.IDocumentoXmlService;
 import com.converter.docxjats.service.interfaces.IPackageExportService;
@@ -26,20 +27,27 @@ public class ConvertController {
     private final IDocxService docxService;
     private final IPackageExportService packageExportService;
     private final IDocumentoXmlService documentoService;
+    private final EditorAccessGuard editorAccessGuard;
 
     public ConvertController(IDocxService docxService,
                              IPackageExportService packageExportService,
-                             IDocumentoXmlService documentoService) {
+                             IDocumentoXmlService documentoService,
+                             EditorAccessGuard editorAccessGuard) {
         this.docxService = docxService;
         this.packageExportService = packageExportService;
         this.documentoService = documentoService;
+        this.editorAccessGuard = editorAccessGuard;
     }
 
     /**
      * Devuelve el XML y conteo de imágenes, y guarda automáticamente en la base de datos.
      */
     @PostMapping(value = "/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> preview(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> preview(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestParam("file") MultipartFile file) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkEditor(authHeader);
+        if (accessError != null) return accessError;
         try {
             docxService.validateDocx(file != null ? file.getOriginalFilename() : null, file == null || file.isEmpty());
             ConversionPreviewDto preview = docxService.preview(file.getInputStream(), file.getOriginalFilename());
@@ -48,7 +56,9 @@ public class ConvertController {
             try {
                 String originalName = file.getOriginalFilename();
                 String codigo = extractArticleId(originalName);
-                documentoService.guardar(originalName, codigo, preview.xml(), true);
+                var session = editorAccessGuard.getSession(authHeader);
+                String creador = session != null ? session.username() : null;
+                documentoService.guardar(originalName, codigo, preview.xml(), true, creador);
             } catch (Exception ex) {
                 // Se registra advertencia para no interrumpir la previsualización si la base de datos no está disponible
                 System.err.println("[ConvertController] Advertencia: No se pudo auto-guardar en BD: " + ex.getMessage());
@@ -73,7 +83,11 @@ public class ConvertController {
      * Devuelve el XML JATS como archivo .xml descargable.
      */
     @PostMapping(value = "/xml", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> convertToXml(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> convertToXml(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestParam("file") MultipartFile file) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkEditor(authHeader);
+        if (accessError != null) return accessError;
         try {
             docxService.validateDocx(file != null ? file.getOriginalFilename() : null, file == null || file.isEmpty());
             byte[] xmlBytes = docxService.convertToXmlBytes(file.getInputStream(), file.getOriginalFilename());
@@ -96,7 +110,11 @@ public class ConvertController {
      * Devuelve un archivo .zip conteniendo article.xml y la subcarpeta images/.
      */
     @PostMapping(value = "/package", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> convertToPackage(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> convertToPackage(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestParam("file") MultipartFile file) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkEditor(authHeader);
+        if (accessError != null) return accessError;
         try {
             docxService.validateDocx(file != null ? file.getOriginalFilename() : null, file == null || file.isEmpty());
             byte[] zipBytes = packageExportService.convertToZipPackage(file.getInputStream(), file.getOriginalFilename());

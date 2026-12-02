@@ -14,6 +14,7 @@ public record DocumentoXmlResumenDto(
         String nombreArchivo,
         String codigoArticulo,
         boolean esValido,
+        String usuarioCreador,
         @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
         LocalDateTime fechaCreacion
 ) {}

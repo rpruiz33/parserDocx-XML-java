@@ -368,6 +368,40 @@ export default function App() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [authLoading, setAuthLoading] = useState(false)
   const [authError, setAuthError] = useState('')
+  const isEditor = currentUser?.rol === 'ROLE_EDITOR'
+  const isAdmin = currentUser?.rol === 'ROLE_ADMIN'
+  const canViewDb = isEditor || isAdmin
+  const [adminUsers, setAdminUsers] = useState([])
+  const [adminSummary, setAdminSummary] = useState(null)
+  const [loadingAdmin, setLoadingAdmin] = useState(false)
+  const [adminError, setAdminError] = useState('')
+
+  useEffect(() => {
+    if (!isEditor) {
+      setWantsToEdit(false)
+      setEditorMode('preview')
+    }
+    if (isAdmin) {
+      setXml('')
+      setFront(null)
+      setComplianceReport(null)
+      setFile(null)
+    }
+  }, [isEditor, isAdmin])
+
+  const requireEditorAccess = () => {
+    if (!currentUser) {
+      setAuthError('')
+      setShowLoginModal(true)
+      setStatus({ type: 'error', message: 'Debés iniciar sesión como Editor para convertir, generar o editar XML.' })
+      return false
+    }
+    if (!isEditor) {
+      setStatus({ type: 'error', message: 'Solo los usuarios con rol Editor pueden editar, generar o convertir XML.' })
+      return false
+    }
+    return true
+  }
 
   // Verificar validez del token al cargar la aplicación
   useEffect(() => {
@@ -589,6 +623,7 @@ export default function App() {
   }
 
   const handlePreview = async () => {
+    if (!requireEditorAccess()) return
     if (!file) return
     setLoading(true)
     setStatus(null)
@@ -597,7 +632,11 @@ export default function App() {
     try {
       const form = new FormData()
       form.append('file', file)
-      const res = await fetch(`${API_BASE}/api/convert/preview`, { method: 'POST', body: form })
+      const res = await fetch(`${API_BASE}/api/convert/preview`, {
+        method: 'POST',
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+        body: form,
+      })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Error al convertir')
       setXml(data.xml)
@@ -620,7 +659,10 @@ export default function App() {
       try {
         const res = await fetch(`${API_BASE}/api/convert/front-fields`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+          },
           body: JSON.stringify({ xml: xmlText }),
         })
         if (res.ok) {
@@ -780,6 +822,7 @@ export default function App() {
   }
 
   const handleApplyFront = async () => {
+    if (!requireEditorAccess()) return
     if (!front || !xml) return
     setApplyingFront(true)
     setStatus(null)
@@ -794,7 +837,10 @@ export default function App() {
       }
       const res = await fetch(`${API_BASE}/api/convert/apply-front`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({ xml, front: payload }),
       })
       const data = await res.json()
@@ -817,6 +863,7 @@ export default function App() {
   }
 
   const handleExportEditedXml = async () => {
+    if (!requireEditorAccess()) return
     if (!xml) return
     setExportingXml(true)
     setStatus(null)
@@ -824,7 +871,10 @@ export default function App() {
       const baseName = stripExtension(file?.name)
       const res = await fetch(`${API_BASE}/api/convert/export-xml`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({ xml, filename: baseName }),
       })
       if (!res.ok) {
@@ -860,6 +910,7 @@ export default function App() {
   }
 
   const handleDownload = async () => {
+    if (!requireEditorAccess()) return
     let xmlToDownload = xml
     if (!xmlToDownload) {
       if (!file) return
@@ -868,7 +919,11 @@ export default function App() {
       try {
         const form = new FormData()
         form.append('file', file)
-        const res = await fetch(`${API_BASE}/api/convert/preview`, { method: 'POST', body: form })
+        const res = await fetch(`${API_BASE}/api/convert/preview`, {
+          method: 'POST',
+          headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+          body: form,
+        })
         const data = await res.json()
         if (!res.ok) throw new Error(data.error || 'Error al convertir')
         setXml(data.xml)
@@ -958,10 +1013,17 @@ export default function App() {
   // Operaciones con la Base de Datos (/api/documentos)
   // -----------------------------------------------------------------
   const fetchDbDocs = useCallback(async () => {
+    if (!authToken || !canViewDb) {
+      setDbDocs([])
+      setDbError(null)
+      return
+    }
     setLoadingDb(true)
     setDbError(null)
     try {
-      const res = await fetch(`${API_BASE}/api/documentos`)
+      const res = await fetch(`${API_BASE}/api/documentos`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+      })
       if (res.ok) {
         const data = await res.json()
         setDbDocs(Array.isArray(data) ? data : [])
@@ -975,13 +1037,92 @@ export default function App() {
     } finally {
       setLoadingDb(false)
     }
-  }, [])
+  }, [authToken, canViewDb])
 
   useEffect(() => {
     fetchDbDocs()
   }, [fetchDbDocs])
 
+  const fetchAdminData = useCallback(async () => {
+    if (!authToken || !isAdmin) {
+      setAdminUsers([])
+      setAdminSummary(null)
+      setAdminError('')
+      return
+    }
+    setLoadingAdmin(true)
+    setAdminError('')
+    try {
+      const [usersRes, summaryRes] = await Promise.all([
+        fetch(`${API_BASE}/api/admin/usuarios`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        }),
+        fetch(`${API_BASE}/api/admin/resumen`, {
+          headers: { Authorization: `Bearer ${authToken}` },
+        }),
+      ])
+      if (!usersRes.ok) {
+        const err = await usersRes.json().catch(() => ({}))
+        throw new Error(err.error || 'No se pudieron cargar los usuarios')
+      }
+      const usersData = await usersRes.json()
+      setAdminUsers(Array.isArray(usersData) ? usersData : [])
+      if (summaryRes.ok) {
+        setAdminSummary(await summaryRes.json())
+      }
+    } catch (err) {
+      setAdminError(err.message)
+    } finally {
+      setLoadingAdmin(false)
+    }
+  }, [authToken, isAdmin])
+
+  useEffect(() => {
+    fetchAdminData()
+  }, [fetchAdminData])
+
+  const handleToggleUserActive = async (user) => {
+    if (!isAdmin || !authToken) return
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/usuarios/${user.id}/activo`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ activo: !user.activo }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'No se pudo actualizar el estado')
+      setStatus({ type: 'ok', message: `Usuario "${user.username}" ${data.activo ? 'activado' : 'desactivado'}` })
+      await fetchAdminData()
+    } catch (err) {
+      setAdminError(err.message)
+    }
+  }
+
+  const handleChangeUserRole = async (user, nuevoRol) => {
+    if (!isAdmin || !authToken) return
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/usuarios/${user.id}/rol`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ rol: nuevoRol }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'No se pudo cambiar el rol')
+      setStatus({ type: 'ok', message: `Rol de "${user.username}" actualizado a ${nuevoRol === 'ROLE_ADMIN' ? 'Administrador' : 'Editor'}` })
+      await fetchAdminData()
+    } catch (err) {
+      setAdminError(err.message)
+    }
+  }
+
   const handleSaveToDb = async () => {
+    if (!requireEditorAccess()) return
     if (!xml) return
     setSavingDb(true)
     setStatus(null)
@@ -992,7 +1133,10 @@ export default function App() {
 
       const res = await fetch(`${API_BASE}/api/documentos`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify({
           nombreArchivo: baseName,
           codigoArticulo: extractedId,
@@ -1020,12 +1164,14 @@ export default function App() {
   }
 
   const handleLoadFromDb = async (doc) => {
-    if (!doc || !doc.id) return
+    if (!doc || !doc.id || !canViewDb) return
     // Siempre cargar el documento completo via GET /api/documentos/{id}
     // para garantizar que el contenidoXml no esté truncado por carga lazy del @Lob
     setStatus({ type: 'ok', message: `Cargando XML #${doc.id} desde la base de datos…` })
     try {
-      const res = await fetch(`${API_BASE}/api/documentos/${doc.id}`)
+      const res = await fetch(`${API_BASE}/api/documentos/${doc.id}`, {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      })
       if (!res.ok) throw new Error(`Error HTTP ${res.status}`)
       const fullDoc = await res.json()
       if (!fullDoc.contenidoXml) throw new Error('El registro no contiene XML válido')
@@ -1042,13 +1188,43 @@ export default function App() {
     }
   }
 
+  const handleDownloadFromDb = async (doc) => {
+    if (!doc || !doc.id || !canViewDb) return
+    try {
+      const res = await fetch(`${API_BASE}/api/documentos/${doc.id}/xml`, {
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      })
+      if (!res.ok) throw new Error(`Error HTTP ${res.status}`)
+      const blob = await res.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const baseName = stripExtension(doc.nombreArchivo || `documento-${doc.id}`)
+      link.href = url
+      link.setAttribute('download', `${baseName}.xml`)
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+    } catch (err) {
+      setStatus({ type: 'error', message: `No se pudo descargar el XML #${doc.id}: ${err.message}` })
+    }
+  }
+
   const handleDeleteFromDb = async (id) => {
+    if (!canViewDb) return
     if (!window.confirm('¿Eliminar este registro de la base de datos?')) return
     try {
-      const res = await fetch(`${API_BASE}/api/documentos/${id}`, { method: 'DELETE' })
+      const res = await fetch(`${API_BASE}/api/documentos/${id}`, {
+        method: 'DELETE',
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+      })
       if (res.ok) {
         setStatus({ type: 'ok', message: `Registro #${id} eliminado de la base de datos` })
         await fetchDbDocs()
+        if (isAdmin) await fetchAdminData()
+      } else {
+        const err = await res.json().catch(() => ({}))
+        setStatus({ type: 'error', message: err.error || 'No se pudo eliminar el registro' })
       }
     } catch (err) {
       setStatus({ type: 'error', message: 'Error al eliminar el registro de la base de datos' })
@@ -1344,7 +1520,8 @@ export default function App() {
       </header>
 
       <main className="workspace">
-        {/* BLOQUE 01 · CARGA DE ARCHIVO */}
+        {/* BLOQUE 01 · CARGA DE ARCHIVO (Solo Editores / Visitantes, oculto para Admin) */}
+        {!isAdmin && (
         <div className="sheet" data-label="01 · MANUSCRITO">
           <div
             className={`dropzone ${dragging ? 'dragging' : ''}`}
@@ -1384,15 +1561,62 @@ export default function App() {
             </div>
           </div>
 
+          {!isEditor && (
+            <div style={{
+              marginTop: '14px',
+              padding: '12px 16px',
+              background: '#fff8e1',
+              border: '1px solid #ffe082',
+              borderRadius: '6px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              flexWrap: 'wrap',
+              fontSize: '13px',
+              color: '#795548'
+            }}>
+              <span>
+                {!currentUser
+                  ? '🔒 Iniciá sesión con una cuenta de Editor para convertir archivos .docx, generar o editar XML.'
+                  : '🔒 Tu cuenta actual no tiene rol Editor. Solo los editores pueden convertir, generar o editar XML.'}
+              </span>
+              {!currentUser && (
+                <button
+                  type="button"
+                  className="secondary"
+                  style={{ padding: '6px 12px', fontSize: '12px', whiteSpace: 'nowrap' }}
+                  onClick={() => {
+                    setAuthError('')
+                    setShowLoginModal(true)
+                  }}
+                >
+                  Iniciar Sesión
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="actions">
-            <button className="primary" onClick={handlePreview} disabled={!file || loading}>
+            <button
+              className="primary"
+              onClick={handlePreview}
+              disabled={!file || loading || !isEditor}
+              title={!isEditor ? 'Requiere iniciar sesión como Editor' : ''}
+            >
               {loading ? 'Convirtiendo…' : 'CONVERTIR Y PREVISUALIZAR'}
             </button>
-            <button className="secondary" onClick={handleDownload} disabled={!file || downloadingByArticleId}>
+            <button
+              className="secondary"
+              onClick={handleDownload}
+              disabled={!file || downloadingByArticleId || !isEditor}
+              title={!isEditor ? 'Requiere iniciar sesión como Editor' : ''}
+            >
               {downloadingByArticleId ? 'Generando .xml…' : 'DESCARGAR XML JATS (.XML)'}
             </button>
           </div>
         </div>
+        )}
 
         {status && (
           <div className={`status ${status.type}`}>
@@ -1400,123 +1624,313 @@ export default function App() {
           </div>
         )}
 
-        {/* REGISTROS EN BASE DE DATOS */}
-        <div className="sheet" data-label={`BASE DE DATOS · DOCUMENTOS XML GUARDADOS (${dbDocs.length})`}>
-          <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-              <div>
-                <strong style={{ fontSize: '13px', color: 'var(--ink)' }}>Tabla: documentos_xml</strong>
-                <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--ink-soft)' }}>
-                  Registros JATS XML persistidos en la base de datos (DB). Podés cargarlos en el editor con un solo clic.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="secondary"
-                style={{ padding: '8px 16px', fontSize: '12px' }}
-                onClick={fetchDbDocs}
-                disabled={loadingDb}
-              >
-                {loadingDb ? 'Actualizando…' : '↻ Actualizar lista'}
-              </button>
-            </div>
-
-            {dbError && (
-              <div style={{
-                padding: '12px 14px',
-                background: '#fff8e6',
-                border: '1px solid #ffe082',
-                borderRadius: '4px',
-                color: '#795548',
-                fontSize: '12.5px',
-                lineHeight: 1.4
-              }}>
-                ⚠️ <strong>Aviso de Base de Datos:</strong> {dbError}
-                <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#8d6e63' }}>
-                  Asegurate de que el servicio de base de datos esté iniciado en tu máquina.
+        {/* REGISTROS EN BASE DE DATOS (Solo visible para Admin o Editor) */}
+        {canViewDb && (
+          <div className="sheet" data-label={`BASE DE DATOS · DOCUMENTOS XML GUARDADOS (${dbDocs.length})`}>
+            <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <div>
+                  <strong style={{ fontSize: '13px', color: 'var(--ink)' }}>Tabla: documentos_xml</strong>
+                  <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--ink-soft)' }}>
+                    Registros JATS XML persistidos en la base de datos (DB). Podés cargarlos en el visor o descargarlos.
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  className="secondary"
+                  style={{ padding: '8px 16px', fontSize: '12px' }}
+                  onClick={fetchDbDocs}
+                  disabled={loadingDb}
+                >
+                  {loadingDb ? 'Actualizando…' : '↻ Actualizar lista'}
+                </button>
               </div>
-            )}
 
-            {dbDocs.length === 0 ? (
-              <div style={{ padding: '16px', border: '1px dashed var(--rule)', background: '#fafaf8', fontSize: '13px', color: 'var(--ink-soft)' }}>
-                No hay documentos guardados en la base de datos aún. Convertí un manuscrito y hacé clic en &quot;Guardar en Base de Datos&quot;.
+              {dbError && (
+                <div style={{
+                  padding: '12px 14px',
+                  background: '#fff8e6',
+                  border: '1px solid #ffe082',
+                  borderRadius: '4px',
+                  color: '#795548',
+                  fontSize: '12.5px',
+                  lineHeight: 1.4
+                }}>
+                  ⚠️ <strong>Aviso de Base de Datos:</strong> {dbError}
+                  <div style={{ marginTop: '6px', fontSize: '11.5px', color: '#8d6e63' }}>
+                    Asegurate de que el servicio de base de datos esté iniciado en tu máquina.
+                  </div>
+                </div>
+              )}
+
+              {dbDocs.length === 0 ? (
+                <div style={{ padding: '16px', border: '1px dashed var(--rule)', background: '#fafaf8', fontSize: '13px', color: 'var(--ink-soft)' }}>
+                  No hay documentos guardados en la base de datos aún.
+                </div>
+              ) : (
+                <div style={{ overflowX: 'auto', border: '1px solid var(--rule)', borderRadius: '4px' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left', background: '#fff' }}>
+                    <thead>
+                      <tr style={{ background: '#f5f3ee', borderBottom: '1px solid var(--rule)', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px' }}>
+                        <th style={{ padding: '10px 12px' }}>ID</th>
+                        <th style={{ padding: '10px 12px' }}>CÓDIGO</th>
+                        <th style={{ padding: '10px 12px' }}>ARCHIVO</th>
+                        <th style={{ padding: '10px 12px' }}>GENERADO POR</th>
+                        <th style={{ padding: '10px 12px' }}>ESTADO</th>
+                        <th style={{ padding: '10px 12px' }}>FECHA GUARDADO</th>
+                        <th style={{ padding: '10px 12px', textAlign: 'right' }}>ACCIONES</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dbDocs.map((doc) => (
+                        <tr key={doc.id} style={{ borderBottom: '1px solid var(--rule)' }}>
+                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{doc.id}</td>
+                          <td style={{ padding: '10px 12px' }}>
+                            <span className="field-tag-badge" style={{ margin: 0 }}>{doc.codigoArticulo || '—'}</span>
+                          </td>
+                          <td style={{ padding: '10px 12px', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {doc.nombreArchivo}
+                          </td>
+                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
+                            {doc.usuarioCreador || '—'}
+                          </td>
+                          <td style={{ padding: '10px 12px' }}>
+                            <span style={{ color: doc.esValido ? 'var(--accent)' : 'var(--mark)', fontWeight: 600, fontSize: '11px', fontFamily: "'JetBrains Mono', monospace" }}>
+                              {doc.esValido ? '✓ VÁLIDO JATS' : '⚠️ ERRORES'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '10px 12px', color: 'var(--ink-soft)', fontSize: '12px' }}>
+                            {doc.fechaCreacion ? new Date(doc.fechaCreacion).toLocaleString() : '—'}
+                          </td>
+                          <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: '8px' }}>
+                              {isEditor && (
+                                <button
+                                  type="button"
+                                  className="secondary"
+                                  style={{ padding: '5px 10px', fontSize: '11.5px' }}
+                                  onClick={() => handleLoadFromDb(doc)}
+                                  title="Cargar este XML en el previsualizador"
+                                >
+                                  Cargar
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="secondary"
+                                style={{ padding: '5px 10px', fontSize: '11.5px' }}
+                                onClick={() => handleDownloadFromDb(doc)}
+                                title="Descargar XML directamente"
+                              >
+                                Descargar
+                              </button>
+                              {canViewDb && (
+                                <button
+                                  type="button"
+                                  className="secondary"
+                                  style={{ padding: '5px 10px', fontSize: '11.5px', color: 'var(--mark)', borderColor: 'var(--mark)' }}
+                                  onClick={() => handleDeleteFromDb(doc.id)}
+                                  title="Eliminar de la base de datos"
+                                >
+                                  ✕
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* PANEL DE ADMINISTRACIÓN (Solo visible para ROLE_ADMIN) */}
+        {isAdmin && (
+          <div className="sheet" data-label="ADMINISTRACIÓN · GESTIÓN DE USUARIOS Y AUDITORÍA">
+            <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <div>
+                  <strong style={{ fontSize: '13px', color: 'var(--ink)' }}>Panel de Control del Administrador</strong>
+                  <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--ink-soft)' }}>
+                    Administrá cuentas editoriales, roles de acceso y supervisá las métricas de generación JATS XML.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="secondary"
+                  style={{ padding: '8px 16px', fontSize: '12px' }}
+                  onClick={fetchAdminData}
+                  disabled={loadingAdmin}
+                >
+                  {loadingAdmin ? 'Actualizando…' : '↻ Actualizar panel'}
+                </button>
               </div>
-            ) : (
+
+              {adminSummary && (() => {
+                const totalDocs = adminSummary.totalDocumentos || 0
+                const validDocs = adminSummary.documentosValidos || 0
+                const errorDocs = adminSummary.documentosConErrores || 0
+                const validPct = totalDocs > 0 ? Math.round((validDocs / totalDocs) * 100) : 0
+
+                const byCreator = dbDocs.reduce((acc, d) => {
+                  const key = d.usuarioCreador || 'Sin asignar'
+                  acc[key] = (acc[key] || 0) + 1
+                  return acc
+                }, {})
+                const creatorEntries = Object.entries(byCreator).sort((a, b) => b[1] - a[1])
+
+                return (
+                  <>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px' }}>
+                      <div style={{ padding: '14px 16px', background: 'linear-gradient(135deg, #ffffff 0%, #fdf4f4 100%)', border: '1px solid #e6cccc', borderLeft: '4px solid var(--accent)', borderRadius: '6px' }}>
+                        <div style={{ fontSize: '10.5px', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace" }}>TOTAL XMLS</div>
+                        <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', marginTop: '4px' }}>{totalDocs}</div>
+                      </div>
+                      <div style={{ padding: '14px 16px', background: 'linear-gradient(135deg, #ffffff 0%, #fdf4f4 100%)', border: '1px solid #e6cccc', borderLeft: '4px solid var(--accent)', borderRadius: '6px' }}>
+                        <div style={{ fontSize: '10.5px', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace" }}>TASA DE VALIDEZ</div>
+                        <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--accent)', marginTop: '4px' }}>
+                          {validPct}% <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--ink-soft)' }}>({validDocs}/{totalDocs})</span>
+                        </div>
+                      </div>
+                      <div style={{ padding: '14px 16px', background: '#fafaf8', border: '1px solid var(--rule)', borderRadius: '6px' }}>
+                        <div style={{ fontSize: '10.5px', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace" }}>EDITORES ACTIVOS</div>
+                        <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', marginTop: '4px' }}>
+                          {adminSummary.editoresActivos} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--ink-soft)' }}>de {adminSummary.totalUsuarios}</span>
+                        </div>
+                      </div>
+                      <div style={{ padding: '14px 16px', background: '#fafaf8', border: '1px solid var(--rule)', borderRadius: '6px' }}>
+                        <div style={{ fontSize: '10.5px', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace" }}>ADMINS ACTIVOS</div>
+                        <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--ink)', marginTop: '4px' }}>{adminSummary.adminsActivos}</div>
+                      </div>
+                    </div>
+
+                    {/* Gráficos de barras del Dashboard */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
+                      <div style={{ padding: '14px 16px', background: '#fff', border: '1px solid var(--rule)', borderRadius: '6px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ink)', marginBottom: '10px' }}>
+                          Estado de Documentos Generados
+                        </div>
+                        <div style={{ display: 'flex', height: '12px', borderRadius: '999px', overflow: 'hidden', background: '#f3e4e4', marginBottom: '8px' }}>
+                          <div style={{ width: `${validPct}%`, background: 'var(--accent)', transition: 'width 0.4s ease' }} />
+                          <div style={{ width: `${totalDocs > 0 ? 100 - validPct : 0}%`, background: '#dc2626', transition: 'width 0.4s ease' }} />
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontFamily: "'JetBrains Mono', monospace" }}>
+                          <span style={{ color: 'var(--accent)', fontWeight: 600 }}>● Válidos JATS: {validDocs}</span>
+                          <span style={{ color: '#dc2626', fontWeight: 600 }}>● Con errores: {errorDocs}</span>
+                        </div>
+                      </div>
+
+                      <div style={{ padding: '14px 16px', background: '#fff', border: '1px solid var(--rule)', borderRadius: '6px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--ink)', marginBottom: '10px' }}>
+                          Conversiones por Editor
+                        </div>
+                        {creatorEntries.length === 0 ? (
+                          <div style={{ fontSize: '12px', color: 'var(--ink-soft)' }}>Sin actividad registrada aún.</div>
+                        ) : (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            {creatorEntries.map(([creator, count]) => {
+                              const pct = dbDocs.length > 0 ? Math.round((count / dbDocs.length) * 100) : 0
+                              return (
+                                <div key={creator} style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', fontFamily: "'JetBrains Mono', monospace" }}>
+                                    <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{creator}</span>
+                                    <span style={{ color: 'var(--ink-soft)' }}>{count} ({pct}%)</span>
+                                  </div>
+                                  <div style={{ height: '6px', background: '#f3e4e4', borderRadius: '999px', overflow: 'hidden' }}>
+                                    <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #5c0000 0%, #800000 100%)', borderRadius: '999px' }} />
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )
+              })()}
+
+              {adminError && (
+                <div className="modal-error" style={{ marginBottom: 0 }}>{adminError}</div>
+              )}
+
               <div style={{ overflowX: 'auto', border: '1px solid var(--rule)', borderRadius: '4px' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left', background: '#fff' }}>
                   <thead>
                     <tr style={{ background: '#f5f3ee', borderBottom: '1px solid var(--rule)', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px' }}>
-                      <th style={{ padding: '10px 12px' }}>ID</th>
-                      <th style={{ padding: '10px 12px' }}>CÓDIGO</th>
-                      <th style={{ padding: '10px 12px' }}>ARCHIVO</th>
+                      <th style={{ padding: '10px 12px' }}>USUARIO</th>
+                      <th style={{ padding: '10px 12px' }}>NOMBRE</th>
+                      <th style={{ padding: '10px 12px' }}>EMAIL</th>
+                      <th style={{ padding: '10px 12px' }}>ROL</th>
                       <th style={{ padding: '10px 12px' }}>ESTADO</th>
-                      <th style={{ padding: '10px 12px' }}>FECHA GUARDADO</th>
-                      <th style={{ padding: '10px 12px', textAlign: 'right' }}>ACCIONES</th>
+                      <th style={{ padding: '10px 12px', textAlign: 'right' }}>GESTIÓN</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {dbDocs.map((doc) => (
-                      <tr key={doc.id} style={{ borderBottom: '1px solid var(--rule)' }}>
-                        <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{doc.id}</td>
-                        <td style={{ padding: '10px 12px' }}>
-                          <span className="field-tag-badge" style={{ margin: 0 }}>{doc.codigoArticulo || '—'}</span>
-                        </td>
-                        <td style={{ padding: '10px 12px', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {doc.nombreArchivo}
-                        </td>
-                        <td style={{ padding: '10px 12px' }}>
-                          <span style={{ color: doc.esValido ? 'var(--accent)' : 'var(--mark)', fontWeight: 600, fontSize: '11px', fontFamily: "'JetBrains Mono', monospace" }}>
-                            {doc.esValido ? '✓ VÁLIDO JATS' : '⚠️ ERRORES'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '10px 12px', color: 'var(--ink-soft)', fontSize: '12px' }}>
-                          {doc.fechaCreacion ? new Date(doc.fechaCreacion).toLocaleString() : '—'}
-                        </td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                          <div style={{ display: 'inline-flex', gap: '8px' }}>
+                    {adminUsers.map((u) => {
+                      const isSelf = currentUser?.id === u.id
+                      return (
+                        <tr key={u.id} style={{ borderBottom: '1px solid var(--rule)' }}>
+                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>
+                            {u.username} {isSelf && <span style={{ fontSize: '10px', color: 'var(--ink-soft)' }}>(vos)</span>}
+                          </td>
+                          <td style={{ padding: '10px 12px' }}>{u.nombreCompleto}</td>
+                          <td style={{ padding: '10px 12px', color: 'var(--ink-soft)' }}>{u.email || '—'}</td>
+                          <td style={{ padding: '10px 12px' }}>
+                            <select
+                              value={u.rol}
+                              disabled={isSelf}
+                              onChange={(e) => handleChangeUserRole(u, e.target.value)}
+                              style={{ padding: '4px 8px', fontSize: '12px', border: '1px solid var(--rule)', borderRadius: '4px', background: isSelf ? '#f5f3ee' : '#fff' }}
+                            >
+                              <option value="ROLE_EDITOR">Editor</option>
+                              <option value="ROLE_ADMIN">Administrador</option>
+                            </select>
+                          </td>
+                          <td style={{ padding: '10px 12px' }}>
+                            <span style={{
+                              color: u.activo ? 'var(--accent)' : 'var(--mark)',
+                              fontWeight: 600,
+                              fontSize: '11px',
+                              fontFamily: "'JetBrains Mono', monospace"
+                            }}>
+                              {u.activo ? '● ACTIVO' : '○ INACTIVO'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                             <button
                               type="button"
                               className="secondary"
-                              style={{ padding: '5px 10px', fontSize: '11.5px' }}
-                              onClick={() => handleLoadFromDb(doc)}
-                              title="Cargar este XML en el editor y previsualizador"
+                              disabled={isSelf}
+                              onClick={() => handleToggleUserActive(u)}
+                              style={{
+                                padding: '5px 10px',
+                                fontSize: '11.5px',
+                                opacity: isSelf ? 0.5 : 1,
+                                color: u.activo ? 'var(--mark)' : 'var(--accent)',
+                                borderColor: u.activo ? 'var(--mark)' : 'var(--accent)'
+                              }}
                             >
-                              Cargar
+                              {u.activo ? 'Desactivar' : 'Activar'}
                             </button>
-                            <a
-                              href={`${API_BASE}/api/documentos/${doc.id}/xml`}
-                              className="secondary"
-                              style={{ padding: '5px 10px', fontSize: '11.5px', textDecoration: 'none', display: 'inline-block' }}
-                              download
-                              title="Descargar XML directamente"
-                            >
-                              Descargar
-                            </a>
-                            <button
-                              type="button"
-                              className="secondary"
-                              style={{ padding: '5px 10px', fontSize: '11.5px', color: 'var(--mark)', borderColor: 'var(--mark)' }}
-                              onClick={() => handleDeleteFromDb(doc.id)}
-                              title="Eliminar de la base de datos"
-                            >
-                              ✕
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
         {loadingFront && <div className="status">Cargando y parseando metadatos del XML…</div>}
 
-        {/* BLOQUE 02 · EDICIÓN COMPLETA DEL METADATO (4 BLOQUES MULTIREVISTA) */}
-        {front && (
+        {/* BLOQUE 02 · EDICIÓN COMPLETA DEL METADATO (4 BLOQUES MULTIREVISTA - Solo Editores) */}
+        {!isAdmin && front && (
           <div className="sheet editor-sheet" data-label={wantsToEdit ? "02 · CONFIGURACIÓN Y METADATOS EDITORIALES (MODO EDICIÓN)" : "02 · METADATOS EDITORIALES (MODO LECTURA)"}>
             {!wantsToEdit ? (
               <div style={{ padding: '24px' }}>
@@ -1545,8 +1959,18 @@ export default function App() {
                   <button
                     type="button"
                     className="primary-editor-btn"
-                    onClick={() => setWantsToEdit(true)}
-                    style={{ padding: '10px 18px', fontSize: '13px', cursor: 'pointer' }}
+                    onClick={() => {
+                      if (!requireEditorAccess()) return
+                      setWantsToEdit(true)
+                    }}
+                    disabled={!isEditor}
+                    title={!isEditor ? 'Solo los usuarios con rol Editor pueden habilitar la edición' : 'Habilitar modo edición'}
+                    style={{
+                      padding: '10px 18px',
+                      fontSize: '13px',
+                      cursor: isEditor ? 'pointer' : 'not-allowed',
+                      opacity: isEditor ? 1 : 0.55
+                    }}
                   >
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 20h9" />
@@ -2327,8 +2751,8 @@ export default function App() {
       </div>
     )}
 
-        {/* CENTRO DE CALIDAD Y STYLECHECKERS FORMALES */}
-        {xml && (
+        {/* CENTRO DE CALIDAD Y STYLECHECKERS FORMALES (Solo Editores) */}
+        {!isAdmin && xml && (
           <div className="sheet quality-sheet" data-label="CALIDAD EDITORIAL & STYLECHECKERS">
             <div className="quality-header">
               <div className="quality-info">
@@ -2363,135 +2787,238 @@ export default function App() {
                   ⏳ Evaluando reglas de conformidad técnica para PubMed Central y SciELO…
                 </div>
               ) : complianceReport ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
-                  {/* Tarjeta PubMed Central (PMC) */}
-                  <div style={{
-                    border: '1px solid var(--rule)',
-                    borderRadius: '6px',
-                    padding: '14px',
-                    background: '#fff',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '6px' }}>
-                      <strong style={{ fontSize: '13px', color: 'var(--ink)' }}>PubMed Central (PMC)</strong>
-                      <span style={{
-                        padding: '3px 8px',
-                        borderRadius: '4px',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        fontFamily: "'JetBrains Mono', monospace",
-                        background: complianceReport.pmcApto ? '#e8f5e9' : '#ffebee',
-                        color: complianceReport.pmcApto ? '#2e7d32' : '#c62828',
-                        border: `1px solid ${complianceReport.pmcApto ? '#c8e6c9' : '#ffcdd2'}`
-                      }}>
-                        {complianceReport.pmcApto ? '✓ APTO PARA PMC' : '⚠️ REQUIERE AJUSTES'}
-                      </span>
-                    </div>
-                    <p style={{ margin: 0, fontSize: '12px', color: 'var(--ink-soft)' }}>
-                      {complianceReport.pmcApto
-                        ? `Cumple con los ${complianceReport.checksPmc.length} requisitos formales del PMC Style Checker (NLM DTD, metadatos, autorías, ORCIDs, citas y licencias).`
-                        : `Se detectaron inconsistencias técnicas (${complianceReport.checksPmc.filter(c => !c.cumplido).length} regla(s) pendiente(s)).`}
-                    </p>
-                    <button
-                      type="button"
-                      className="secondary"
-                      style={{ padding: '5px 10px', fontSize: '11px', width: 'fit-content' }}
-                      onClick={() => setShowPmcDetails(!showPmcDetails)}
-                    >
-                      {showPmcDetails ? '▲ Ocultar checklist' : `▼ Ver checklist de reglas (${complianceReport.checksPmc.length})`}
-                    </button>
-                    {showPmcDetails && (
-                      <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {complianceReport.checksPmc.map(c => (
-                          <div key={c.codigo} style={{
-                            padding: '6px 8px',
-                            borderRadius: '4px',
-                            background: c.cumplido ? '#f9fbf9' : '#fff8f8',
-                            border: `1px solid ${c.cumplido ? '#e0f0e2' : '#fcdcdc'}`,
-                            fontSize: '11.5px'
-                          }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: c.cumplido ? '#2e7d32' : '#c62828' }}>
-                              <span>{c.cumplido ? '✓' : '✕'}</span>
-                              <span>[{c.codigo}] {c.nombre}</span>
-                            </div>
-                            <div style={{ fontSize: '11px', color: 'var(--ink-soft)', marginTop: '2px', paddingLeft: '14px' }}>
-                              {c.detalle}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                (() => {
+                  const pmcChecks = complianceReport.checksPmc || []
+                  const scieloChecks = complianceReport.checksScielo || complianceReport.checksRedalyc || []
+                  const scieloApto = complianceReport.scieloApto ?? complianceReport.redalycApto ?? false
 
-                  {/* Tarjeta SciELO (SPS 1.9 / 1.10) */}
-                  {(() => {
-                    const scieloChecks = complianceReport.checksScielo || complianceReport.checksRedalyc || []
-                    const scieloApto = complianceReport.scieloApto ?? complianceReport.redalycApto ?? false
-                    return (
-                      <div style={{
-                        border: '1px solid var(--rule)',
-                        borderRadius: '6px',
-                        padding: '14px',
-                        background: '#fff',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '10px'
-                      }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '6px' }}>
-                          <strong style={{ fontSize: '13px', color: 'var(--ink)' }}>SciELO (SPS 1.9 / 1.10)</strong>
-                          <span style={{
-                            padding: '3px 8px',
-                            borderRadius: '4px',
-                            fontSize: '11px',
-                            fontWeight: 600,
-                            fontFamily: "'JetBrains Mono', monospace",
-                            background: scieloApto ? '#e8f5e9' : '#ffebee',
-                            color: scieloApto ? '#2e7d32' : '#c62828',
-                            border: `1px solid ${scieloApto ? '#c8e6c9' : '#ffcdd2'}`
-                          }}>
-                            {scieloApto ? '✓ APTO PARA SCIELO' : '⚠️ REQUIERE AJUSTES'}
-                          </span>
-                        </div>
-                        <p style={{ margin: 0, fontSize: '12px', color: 'var(--ink-soft)' }}>
-                          {scieloApto
-                            ? `Cumple con los ${scieloChecks.length} criterios oficiales del SciELO Publishing Schema (metadatos bilingües, normalización institucional, arbitraje y citas).`
-                            : `Se detectaron inconsistencias técnicas (${scieloChecks.filter(c => !c.cumplido).length} regla(s) pendiente(s)).`}
-                        </p>
-                        <button
-                          type="button"
-                          className="secondary"
-                          style={{ padding: '5px 10px', fontSize: '11px', width: 'fit-content' }}
-                          onClick={() => setShowScieloDetails(!showScieloDetails)}
-                        >
-                          {showScieloDetails ? '▲ Ocultar checklist' : `▼ Ver checklist de reglas (${scieloChecks.length})`}
-                        </button>
-                        {showScieloDetails && (
-                          <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                            {scieloChecks.map(c => (
-                              <div key={c.codigo} style={{
-                                padding: '6px 8px',
-                                borderRadius: '4px',
-                                background: c.cumplido ? '#f9fbf9' : '#fff8f8',
-                                border: `1px solid ${c.cumplido ? '#e0f0e2' : '#fcdcdc'}`,
-                                fontSize: '11.5px'
-                              }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: c.cumplido ? '#2e7d32' : '#c62828' }}>
-                                  <span>{c.cumplido ? '✓' : '✕'}</span>
-                                  <span>[{c.codigo}] {c.nombre}</span>
-                                </div>
-                                <div style={{ fontSize: '11px', color: 'var(--ink-soft)', marginTop: '2px', paddingLeft: '14px' }}>
-                                  {c.detalle}
-                                </div>
-                              </div>
-                            ))}
+                  const pmcPassed = pmcChecks.filter((c) => c.cumplido).length
+                  const pmcTotal = pmcChecks.length
+                  const pmcPct = pmcTotal > 0 ? Math.round((pmcPassed / pmcTotal) * 100) : 0
+
+                  const scieloPassed = scieloChecks.filter((c) => c.cumplido).length
+                  const scieloTotal = scieloChecks.length
+                  const scieloPct = scieloTotal > 0 ? Math.round((scieloPassed / scieloTotal) * 100) : 0
+
+                  const totalPassed = pmcPassed + scieloPassed
+                  const totalChecks = pmcTotal + scieloTotal
+                  const overallPct = totalChecks > 0 ? Math.round((totalPassed / totalChecks) * 100) : 0
+
+                  const getScoreColor = (pct) => {
+                    if (pct >= 90) return '#800000'
+                    if (pct >= 70) return '#9e2a2b'
+                    return '#5c0000'
+                  }
+
+                  const ringRadius = 28
+                  const ringCircumference = 2 * Math.PI * ringRadius
+                  const ringOffset = ringCircumference - (overallPct / 100) * ringCircumference
+                  const overallColor = getScoreColor(overallPct)
+                  const pmcColor = getScoreColor(pmcPct)
+                  const scieloColor = getScoreColor(scieloPct)
+
+                  return (
+                    <>
+                      {/* Banner Resumen de Efectividad Global */}
+                      <div className="compliance-overview-banner">
+                        <div className="compliance-overview-left">
+                          <div className="compliance-ring-wrap">
+                            <svg className="compliance-ring-svg" viewBox="0 0 68 68">
+                              <circle className="compliance-ring-bg" cx="34" cy="34" r={ringRadius} />
+                              <circle
+                                className="compliance-ring-progress"
+                                cx="34"
+                                cy="34"
+                                r={ringRadius}
+                                stroke={overallColor}
+                                strokeDasharray={ringCircumference}
+                                strokeDashoffset={ringOffset}
+                              />
+                            </svg>
+                            <div className="compliance-ring-text" style={{ color: overallColor }}>
+                              {overallPct}%
+                            </div>
                           </div>
-                        )}
+                          <div>
+                            <h4 className="compliance-overview-title">Efectividad Global del XML Generado</h4>
+                            <p className="compliance-overview-sub">
+                              <strong>{totalPassed}</strong> de <strong>{totalChecks}</strong> reglas técnicas superadas entre PubMed Central y SciELO.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="compliance-overview-pills">
+                          <div className="compliance-stat-pill">
+                            <span className="compliance-stat-pill-label">PMC Style</span>
+                            <span className="compliance-stat-pill-val" style={{ color: pmcColor }}>
+                              {pmcPct}% <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--ink-soft)' }}>({pmcPassed}/{pmcTotal})</span>
+                            </span>
+                          </div>
+                          <div className="compliance-stat-pill">
+                            <span className="compliance-stat-pill-label">SciELO SPS</span>
+                            <span className="compliance-stat-pill-val" style={{ color: scieloColor }}>
+                              {scieloPct}% <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--ink-soft)' }}>({scieloPassed}/{scieloTotal})</span>
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                    )
-                  })()}
-                </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
+                        {/* Tarjeta PubMed Central (PMC) */}
+                        <div style={{
+                          border: '1px solid var(--rule)',
+                          borderRadius: '6px',
+                          padding: '14px',
+                          background: '#fff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '10px'
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '6px' }}>
+                            <strong style={{ fontSize: '13px', color: 'var(--ink)' }}>PubMed Central (PMC)</strong>
+                            <span style={{
+                              padding: '3px 8px',
+                              borderRadius: '4px',
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              fontFamily: "'JetBrains Mono', monospace",
+                              background: complianceReport.pmcApto ? '#fdf2f2' : '#fee2e2',
+                              color: complianceReport.pmcApto ? '#800000' : '#dc2626',
+                              border: `1px solid ${complianceReport.pmcApto ? '#e6b8b8' : '#ef4444'}`
+                            }}>
+                              {complianceReport.pmcApto ? '✓ APTO PARA PMC' : '⚠️ REQUIERE AJUSTES'}
+                            </span>
+                          </div>
+
+                          <div className="compliance-meter">
+                            <div className="compliance-meter-header">
+                              <span className="compliance-meter-pct" style={{ color: pmcColor }}>{pmcPct}%</span>
+                              <span className="compliance-meter-count">{pmcPassed} / {pmcTotal} reglas cumplidas</span>
+                            </div>
+                            <div className="compliance-progress-track">
+                              <div
+                                className="compliance-progress-fill"
+                                style={{ width: `${pmcPct}%`, background: `linear-gradient(90deg, #5c0000 0%, ${pmcColor} 100%)` }}
+                              />
+                            </div>
+                          </div>
+
+                          <p style={{ margin: 0, fontSize: '12px', color: 'var(--ink-soft)' }}>
+                            {complianceReport.pmcApto
+                              ? `Cumple con los ${pmcTotal} requisitos formales del PMC Style Checker (NLM DTD, metadatos, autorías, ORCIDs, citas y licencias).`
+                              : `Se detectaron inconsistencias técnicas (${pmcTotal - pmcPassed} regla(s) pendiente(s)).`}
+                          </p>
+                          <button
+                            type="button"
+                            className="secondary"
+                            style={{ padding: '5px 10px', fontSize: '11px', width: 'fit-content' }}
+                            onClick={() => setShowPmcDetails(!showPmcDetails)}
+                          >
+                            {showPmcDetails ? '▲ Ocultar checklist' : `▼ Ver checklist de reglas (${pmcTotal})`}
+                          </button>
+                          {showPmcDetails && (
+                            <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                              {pmcChecks.map(c => (
+                                <div key={c.codigo} style={{
+                                  padding: '6px 8px',
+                                  borderRadius: '4px',
+                                  background: c.cumplido ? '#fdf9f9' : '#fee2e2',
+                                  border: `1px solid ${c.cumplido ? '#ecdada' : '#ef4444'}`,
+                                  borderLeft: c.cumplido ? '1px solid #ecdada' : '4px solid #dc2626',
+                                  fontSize: '11.5px'
+                                }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: c.cumplido ? '#800000' : '#b91c1c' }}>
+                                    <span>{c.cumplido ? '✓' : '✕'}</span>
+                                    <span>[{c.codigo}] {c.nombre}</span>
+                                  </div>
+                                  <div style={{ fontSize: '11px', color: c.cumplido ? 'var(--ink-soft)' : '#7f1d1d', marginTop: '2px', paddingLeft: '14px' }}>
+                                    {c.detalle}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Tarjeta SciELO (SPS 1.9 / 1.10) */}
+                        <div style={{
+                          border: '1px solid var(--rule)',
+                          borderRadius: '6px',
+                          padding: '14px',
+                          background: '#fff',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '10px'
+                        }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '6px' }}>
+                            <strong style={{ fontSize: '13px', color: 'var(--ink)' }}>SciELO (SPS 1.9 / 1.10)</strong>
+                            <span style={{
+                              padding: '3px 8px',
+                              borderRadius: '4px',
+                              fontSize: '11px',
+                              fontWeight: 700,
+                              fontFamily: "'JetBrains Mono', monospace",
+                              background: scieloApto ? '#fdf2f2' : '#fee2e2',
+                              color: scieloApto ? '#800000' : '#dc2626',
+                              border: `1px solid ${scieloApto ? '#e6b8b8' : '#ef4444'}`
+                            }}>
+                              {scieloApto ? '✓ APTO PARA SCIELO' : '⚠️ REQUIERE AJUSTES'}
+                            </span>
+                          </div>
+
+                          <div className="compliance-meter">
+                            <div className="compliance-meter-header">
+                              <span className="compliance-meter-pct" style={{ color: scieloColor }}>{scieloPct}%</span>
+                              <span className="compliance-meter-count">{scieloPassed} / {scieloTotal} reglas cumplidas</span>
+                            </div>
+                            <div className="compliance-progress-track">
+                              <div
+                                className="compliance-progress-fill"
+                                style={{ width: `${scieloPct}%`, background: `linear-gradient(90deg, #5c0000 0%, ${scieloColor} 100%)` }}
+                              />
+                            </div>
+                          </div>
+
+                          <p style={{ margin: 0, fontSize: '12px', color: 'var(--ink-soft)' }}>
+                            {scieloApto
+                              ? `Cumple con los ${scieloTotal} criterios oficiales del SciELO Publishing Schema (metadatos bilingües, normalización institucional, arbitraje y citas).`
+                              : `Se detectaron inconsistencias técnicas (${scieloTotal - scieloPassed} regla(s) pendiente(s)).`}
+                          </p>
+                          <button
+                            type="button"
+                            className="secondary"
+                            style={{ padding: '5px 10px', fontSize: '11px', width: 'fit-content' }}
+                            onClick={() => setShowScieloDetails(!showScieloDetails)}
+                          >
+                            {showScieloDetails ? '▲ Ocultar checklist' : `▼ Ver checklist de reglas (${scieloTotal})`}
+                          </button>
+                          {showScieloDetails && (
+                            <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                              {scieloChecks.map(c => (
+                                <div key={c.codigo} style={{
+                                  padding: '6px 8px',
+                                  borderRadius: '4px',
+                                  background: c.cumplido ? '#fdf9f9' : '#fee2e2',
+                                  border: `1px solid ${c.cumplido ? '#ecdada' : '#ef4444'}`,
+                                  borderLeft: c.cumplido ? '1px solid #ecdada' : '4px solid #dc2626',
+                                  fontSize: '11.5px'
+                                }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: c.cumplido ? '#800000' : '#b91c1c' }}>
+                                    <span>{c.cumplido ? '✓' : '✕'}</span>
+                                    <span>[{c.codigo}] {c.nombre}</span>
+                                  </div>
+                                  <div style={{ fontSize: '11px', color: c.cumplido ? 'var(--ink-soft)' : '#7f1d1d', marginTop: '2px', paddingLeft: '14px' }}>
+                                    {c.detalle}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )
+                })()
               ) : (
                 <div style={{ fontSize: '12px', color: 'var(--ink-soft)' }}>
                   Hacé clic en &quot;Re-auditar&quot; o convertí un manuscrito para obtener el informe automático de aptitud.
@@ -2531,8 +3058,8 @@ export default function App() {
           </div>
         )}
 
-        {/* BLOQUE 03 · EDITOR Y VISOR DE CÓDIGO XML */}
-        {xml && (
+        {/* BLOQUE 03 · EDITOR Y VISOR DE CÓDIGO XML (Solo Editores) */}
+        {!isAdmin && xml && (
           <div className="sheet xml-editor-sheet" data-label={`03 · PREVISUALIZACIÓN & EDITOR XML${imageCount ? ` · ${imageCount} IMAGEN(ES)` : ''}`}>
             <div className="xml-editor-header">
               <div className="xml-editor-title-group">
@@ -2570,12 +3097,14 @@ export default function App() {
                     type="button"
                     className={`mode-btn ${editorMode === 'edit' ? 'active' : ''}`}
                     onClick={() => {
+                      if (!requireEditorAccess()) return
                       setRawXmlDraft(xml)
                       setRawXmlError('')
                       setEditorMode('edit')
                       setWantsToEdit(true)
                     }}
-                    title="Editar directamente las etiquetas y texto del XML"
+                    disabled={!isEditor}
+                    title={!isEditor ? 'Solo los usuarios con rol Editor pueden editar directamente el XML' : 'Editar directamente las etiquetas y texto del XML'}
                   >
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                     <span>Editor Directo</span>

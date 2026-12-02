@@ -96,9 +96,9 @@ public class ComplianceValidationServiceTest {
             """;
 
         ComplianceReportDto report = service.auditCompliance(completeXml);
-        assertThat(report.checksPmc().size(), is(30));
-        assertThat(report.checksScielo().size(), is(23));
-        assertThat(report.checksRedalyc().size(), is(23));
+        assertThat(report.checksPmc().size(), is(40));
+        assertThat(report.checksScielo().size(), is(32));
+        assertThat(report.checksRedalyc().size(), is(32));
         assertThat(report.pmcApto(), is(true));
         assertThat(report.scieloApto(), is(true));
         assertThat(report.redalycApto(), is(true));
@@ -151,5 +151,80 @@ public class ComplianceValidationServiceTest {
 
         ComplianceReportDto report = service.auditCompliance(invalidOrcidXml);
         assertThat(report.pmcApto(), is(false));
+    }
+
+    @Test
+    public void testEmptyParagraphAndBrokenExtLinkFailPmcAndScielo() {
+        String xmlWithDefects = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.1 20151215//EN" "https://jats.nlm.nih.gov/publishing/1.1/JATS-journalpublishing1.dtd">
+            <article article-type="research-article" dtd-version="1.1" specific-use="sps-1.9" xml:lang="es" xmlns:xlink="http://www.w3.org/1999/xlink">
+              <front>
+                <journal-meta>
+                  <journal-id journal-id-type="nlm-ta">Salud Colect</journal-id>
+                  <journal-title>Salud Colectiva</journal-title>
+                  <issn pub-type="epub">1851-8265</issn>
+                  <publisher><publisher-name>Universidad Nacional de Lanús</publisher-name></publisher>
+                </journal-meta>
+                <article-meta>
+                  <article-id pub-id-type="doi">10.18294/sc.2026.6032</article-id>
+                  <title-group>
+                    <article-title>Título en Español</article-title>
+                    <trans-title xml:lang="en">Title in English</trans-title>
+                  </title-group>
+                  <contrib-group>
+                    <contrib contrib-type="author" corresp="yes">
+                      <name><surname>Pérez</surname><given-names>Juan</given-names></name>
+                      <email>autor@unla.edu.ar</email>
+                      <xref ref-type="aff" rid="aff1">1</xref>
+                    </contrib>
+                  </contrib-group>
+                  <aff id="aff1">
+                    <institution content-type="orgname">Universidad Nacional de Lanús</institution>
+                    <country country="AR">Argentina</country>
+                  </aff>
+                  <pub-date pub-type="epub"><year>2026</year></pub-date>
+                  <volume>23</volume>
+                  <elocation-id>e6032</elocation-id>
+                  <history>
+                    <date date-type="received"><year>2025</year></date>
+                    <date date-type="accepted"><year>2026</year></date>
+                  </history>
+                  <permissions>
+                    <license license-type="open-access" xlink:href="https://creativecommons.org/licenses/by/4.0/">
+                      <license-p>CC-BY 4.0</license-p>
+                    </license>
+                  </permissions>
+                  <abstract><p>Resumen en español.</p></abstract>
+                  <trans-abstract xml:lang="en"><p>Abstract in English.</p></trans-abstract>
+                  <kwd-group xml:lang="es"><kwd>salud</kwd><kwd>colectiva</kwd></kwd-group>
+                  <kwd-group xml:lang="en"><kwd>health</kwd><kwd>public</kwd></kwd-group>
+                </article-meta>
+              </front>
+              <body>
+                <sec><title>Introducción</title><p></p><p><ext-link ext-link-type="" xlink:href="nota-invalida">link</ext-link></p></sec>
+                <sec sec-type="data-availability"><title>Datos</title><p>Disponibles.</p></sec>
+              </body>
+              <back>
+                <fn-group><fn fn-type="conflict"><p>Ninguno.</p></fn></fn-group>
+                <ref-list>
+                  <ref id="B1">
+                    <element-citation publication-type="journal">
+                      <person-group person-group-type="author"><name><surname>Gómez</surname></name></person-group>
+                      <year>2024</year>
+                      <source>Revista</source>
+                    </element-citation>
+                  </ref>
+                </ref-list>
+              </back>
+            </article>
+            """;
+
+        ComplianceReportDto report = service.auditCompliance(xmlWithDefects);
+        assertThat(report.pmcApto(), is(false));
+        assertThat(report.scieloApto(), is(false));
+        assertThat(report.checksPmc().stream().filter(c -> c.codigo().equals("PMC-38")).findFirst().orElseThrow().cumplido(), is(false));
+        assertThat(report.checksPmc().stream().filter(c -> c.codigo().equals("PMC-39")).findFirst().orElseThrow().cumplido(), is(false));
+        assertThat(report.checksScielo().stream().filter(c -> c.codigo().equals("SCI-31")).findFirst().orElseThrow().cumplido(), is(false));
     }
 }

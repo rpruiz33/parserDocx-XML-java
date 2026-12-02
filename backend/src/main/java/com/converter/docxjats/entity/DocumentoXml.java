@@ -32,6 +32,9 @@ public class DocumentoXml {
     @Column(name = "es_valido", nullable = false)
     private boolean esValido = true;
 
+    @Column(name = "usuario_creador", length = 100)
+    private String usuarioCreador;
+
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
@@ -93,6 +96,14 @@ public class DocumentoXml {
 
     public void setFechaCreacion(LocalDateTime fechaCreacion) {
         this.fechaCreacion = fechaCreacion;
+    }
+
+    public String getUsuarioCreador() {
+        return usuarioCreador;
+    }
+
+    public void setUsuarioCreador(String usuarioCreador) {
+        this.usuarioCreador = usuarioCreador;
     }
 }
 

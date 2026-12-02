@@ -2,6 +2,7 @@ package com.converter.docxjats.controller;
 
 import com.converter.docxjats.dto.DocumentoXmlResumenDto;
 import com.converter.docxjats.entity.DocumentoXml;
+import com.converter.docxjats.security.EditorAccessGuard;
 import com.converter.docxjats.service.interfaces.IDocumentoXmlService;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -23,9 +24,11 @@ import java.util.Map;
 public class DocumentoXmlController {
 
     private final IDocumentoXmlService documentoService;
+    private final EditorAccessGuard editorAccessGuard;
 
-    public DocumentoXmlController(IDocumentoXmlService documentoService) {
+    public DocumentoXmlController(IDocumentoXmlService documentoService, EditorAccessGuard editorAccessGuard) {
         this.documentoService = documentoService;
+        this.editorAccessGuard = editorAccessGuard;
     }
 
     /**
@@ -33,20 +36,27 @@ public class DocumentoXmlController {
      * Payload JSON: { "nombreArchivo": "articulo-6032.docx", "codigoArticulo": "6032", "xml": "...", "esValido": true }
      */
     @PostMapping
-    public ResponseEntity<?> guardar(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> guardar(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody Map<String, Object> body) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkEditor(authHeader);
+        if (accessError != null) return accessError;
         try {
             String xml = (String) body.get("xml");
             String nombreArchivo = (String) body.getOrDefault("nombreArchivo", "documento.xml");
             String codigoArticulo = (String) body.get("codigoArticulo");
             boolean esValido = Boolean.TRUE.equals(body.getOrDefault("esValido", true));
 
-            DocumentoXml guardado = documentoService.guardar(nombreArchivo, codigoArticulo, xml, esValido);
+            var session = editorAccessGuard.getSession(authHeader);
+            String creador = session != null ? session.username() : null;
+            DocumentoXml guardado = documentoService.guardar(nombreArchivo, codigoArticulo, xml, esValido, creador);
             // Devolver resumen (sin contenidoXml) para no hinchar la respuesta
             return ResponseEntity.status(HttpStatus.CREATED).body(new DocumentoXmlResumenDto(
                     guardado.getId(),
                     guardado.getNombreArchivo(),
                     guardado.getCodigoArticulo(),
                     guardado.isEsValido(),
+                    guardado.getUsuarioCreador(),
                     guardado.getFechaCreacion()
             ));
         } catch (IllegalArgumentException e) {
@@ -62,7 +72,10 @@ public class DocumentoXmlController {
      * Para obtener el XML completo de un documento, usar GET /api/documentos/{id}.
      */
     @GetMapping
-    public ResponseEntity<List<DocumentoXmlResumenDto>> listar() {
+    public ResponseEntity<?> listar(
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkAuthenticated(authHeader);
+        if (accessError != null) return accessError;
         return ResponseEntity.ok(documentoService.listarResumenes());
     }
 
@@ -71,7 +84,11 @@ public class DocumentoXmlController {
      * Este es el endpoint a usar cuando el usuario hace clic en "Cargar".
      */
     @GetMapping("/{id}")
-    public ResponseEntity<?> obtenerPorId(@PathVariable("id") Long id) {
+    public ResponseEntity<?> obtenerPorId(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable("id") Long id) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkAuthenticated(authHeader);
+        if (accessError != null) return accessError;
         return documentoService.obtenerPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -81,7 +98,11 @@ public class DocumentoXmlController {
      * Descarga el XML de un documento guardado como archivo adjunto.
      */
     @GetMapping("/{id}/xml")
-    public ResponseEntity<?> descargarXml(@PathVariable("id") Long id) {
+    public ResponseEntity<?> descargarXml(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable("id") Long id) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkAuthenticated(authHeader);
+        if (accessError != null) return accessError;
         return documentoService.obtenerPorId(id)
                 .map(doc -> {
                     byte[] bytes = doc.getContenidoXml().getBytes(StandardCharsets.UTF_8);
@@ -103,7 +124,11 @@ public class DocumentoXmlController {
      * Elimina un documento por su ID.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminar(@PathVariable("id") Long id) {
+    public ResponseEntity<?> eliminar(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable("id") Long id) {
+        ResponseEntity<?> accessError = editorAccessGuard.checkAuthenticated(authHeader);
+        if (accessError != null) return accessError;
         boolean eliminado = documentoService.eliminarPorId(id);
         if (eliminado) {
             return ResponseEntity.ok(Map.of("mensaje", "Documento eliminado correctamente."));
