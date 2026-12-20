@@ -148,7 +148,8 @@ public class JatsBodyBuilder {
                         .append(paragraphWrapper ? "</p>" : "");
             }
         }
-        return result.length() == 0 ? "<p/>" : result.toString();
+        // Las celdas vacías se dejan sin contenido: PMC rechaza los párrafos vacíos.
+        return result.toString();
     }
 
     /** Cierra listas y secciones pendientes y devuelve el XML final del <body>. */

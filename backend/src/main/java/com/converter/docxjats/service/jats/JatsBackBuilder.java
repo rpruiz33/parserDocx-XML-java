@@ -119,6 +119,7 @@ public class JatsBackBuilder {
         String publicationType,
         List<Author> authors,
         List<Collaborator> collaborators,
+        boolean etAl,
         String articleTitle,
         String source,
         String year,
@@ -415,7 +416,7 @@ public class JatsBackBuilder {
 
         // Autores / Colaboradores
         if (!ref.authors().isEmpty() || !ref.collaborators().isEmpty()) {
-            sb.append(buildPersonGroup(ref.authors(), ref.collaborators()));
+            sb.append(buildPersonGroup(ref.authors(), ref.collaborators(), ref.etAl()));
         }
 
         // Título del artículo (revistas)
@@ -504,19 +505,25 @@ public class JatsBackBuilder {
      * Construye el nodo {@code <person-group>} con autores individuales
      * y/o colaboradores (organizaciones).
      */
-    private String buildPersonGroup(List<Author> authors, List<Collaborator> collaborators) {
+    private String buildPersonGroup(List<Author> authors, List<Collaborator> collaborators, boolean etAl) {
         StringBuilder sb = new StringBuilder();
         sb.append("<person-group person-group-type=\"author\">\n");
 
         for (Author auth : authors) {
             sb.append("<name>\n");
             sb.append("<surname>").append(XmlUtils.escape(auth.surname())).append("</surname>\n");
-            sb.append("<given-names>").append(XmlUtils.escape(auth.givenNames())).append("</given-names>\n");
+            if (auth.givenNames() != null && !auth.givenNames().isBlank()) {
+                sb.append("<given-names>").append(XmlUtils.escape(auth.givenNames())).append("</given-names>\n");
+            }
             sb.append("</name>\n");
         }
 
         for (Collaborator collab : collaborators) {
             sb.append("<collab>").append(XmlUtils.escape(collab.name())).append("</collab>\n");
+        }
+
+        if (etAl) {
+            sb.append("<etal/>\n");
         }
 
         sb.append("</person-group>\n");
@@ -551,6 +558,7 @@ public class JatsBackBuilder {
         String publisherName = null;
         String publisherLoc = null;
         String accessDate = null;
+        boolean etAl = false;
 
         // Extraer DOI
         Matcher doiMatcher = DOI_PATTERN.matcher(citationText);
@@ -588,7 +596,7 @@ public class JatsBackBuilder {
             issue = journalMatcher.group(6);
             String pages = journalMatcher.group(7);
             
-            parseAuthors(authorsStr, authors, collaborators);
+            etAl |= parseAuthors(authorsStr, authors, collaborators);
             
             // Procesar páginas: pueden ser "111-120" o "e0027"
             if (pages != null && !pages.isBlank()) {
@@ -606,6 +614,7 @@ public class JatsBackBuilder {
             }
             
             return new Reference(refId, label, citationText, publicationType, authors, collaborators,
+                    etAl,
                     articleTitle, source, year, volume, issue, fpage, lpage, elocationId, 
                     doi, isbn, url, publisherName, publisherLoc, accessDate, null, null);
         }
@@ -619,12 +628,13 @@ public class JatsBackBuilder {
             publisherName = bookMatcher.group(3); // Editorial
             year = bookMatcher.group(4);
             
-            parseAuthors(authorsStr, authors, collaborators);
+            etAl |= parseAuthors(authorsStr, authors, collaborators);
             
             // Intentar extraer lugar de publicación
             extractPublisherLocation(publisherName, citationText);
             
             return new Reference(refId, label, citationText, publicationType, authors, collaborators,
+                    etAl,
                     articleTitle, source, year, volume, issue, fpage, lpage, elocationId, 
                     doi, isbn, url, publisherName, publisherLoc, accessDate, null, null);
         }
@@ -638,9 +648,10 @@ public class JatsBackBuilder {
             publisherName = thesisMatcher.group(4);
             year = thesisMatcher.group(5);
             
-            parseAuthors(authorsStr, authors, collaborators);
+            etAl |= parseAuthors(authorsStr, authors, collaborators);
             
             return new Reference(refId, label, citationText, publicationType, authors, collaborators,
+                    etAl,
                     articleTitle, source, year, volume, issue, fpage, lpage, elocationId, 
                     doi, isbn, url, publisherName, publisherLoc, accessDate, null, null);
         }
@@ -679,7 +690,7 @@ public class JatsBackBuilder {
             int firstDot = citationText.indexOf('.');
             if (firstDot > 0) {
                 String authorPart = citationText.substring(0, firstDot);
-                parseAuthors(authorPart, authors, collaborators);
+                etAl |= parseAuthors(authorPart, authors, collaborators);
                 String remainder = citationText.substring(firstDot + 1).trim();
                 int internetIdx = remainder.toLowerCase(Locale.ROOT).indexOf("[internet]");
                 if (internetIdx > 0) {
@@ -700,11 +711,12 @@ public class JatsBackBuilder {
             int firstDot = citationText.indexOf('.');
             if (firstDot > 0) {
                 String authorPart = citationText.substring(0, firstDot);
-                parseAuthors(authorPart, authors, collaborators);
+                etAl |= parseAuthors(authorPart, authors, collaborators);
             }
         }
 
         return new Reference(refId, label, citationText, publicationType, authors, collaborators,
+            etAl,
                 articleTitle, source, year, volume, issue, fpage, lpage, elocationId, 
                 doi, isbn, url, publisherName, publisherLoc, accessDate, accessDateIso, comment);
     }
@@ -713,25 +725,27 @@ public class JatsBackBuilder {
      * Parsea una cadena de autores y separa autores individuales
      * de colaboradores (organizaciones).
      */
-    private void parseAuthors(String authorsStr, List<Author> authors, List<Collaborator> collaborators) {
-        if (authorsStr == null || authorsStr.isBlank()) return;
+    private boolean parseAuthors(String authorsStr, List<Author> authors, List<Collaborator> collaborators) {
+        if (authorsStr == null || authorsStr.isBlank()) return false;
 
         // Detectar si es una organización
         if (isOrganization(authorsStr)) {
             collaborators.add(new Collaborator(authorsStr.trim()));
-            return;
+            return false;
         }
 
-        // Dividir por separadores típicos (and, y, et al., etc)
-        String[] parts = authorsStr.split("(?:,\\s*(?:and|y|et)?\\s*|\\s+and\\s+|\\s+y\\s+)");
+        // Identificar "et al." antes de dividir: el separador por coma no debe
+        // convertir el fragmento final "al" en un autor individual.
+        Pattern etAlPattern = Pattern.compile("(?i)(?:,\\s*)?\\bet\\s+al\\.?\\s*$");
+        Matcher etAlMatcher = etAlPattern.matcher(authorsStr);
+        boolean etAl = etAlMatcher.find();
+        String normalizedAuthors = etAl ? etAlMatcher.replaceFirst("").trim() : authorsStr.trim();
+
+        // Dividir por separadores de autores, ya sin el marcador "et al.".
+        String[] parts = normalizedAuthors.split("(?:,\\s*|\\s+and\\s+|\\s+y\\s+)");
         
         for (String part : parts) {
             String author = part.trim();
-            
-            if (author.equalsIgnoreCase("et al.") || author.equalsIgnoreCase("et al")) {
-                // Ignorar "et al" en parsing de autores individuales
-                continue;
-            }
             
             if (isOrganization(author)) {
                 collaborators.add(new Collaborator(author));
@@ -742,6 +756,8 @@ public class JatsBackBuilder {
                 }
             }
         }
+
+        return etAl;
     }
 
     /**
@@ -780,6 +796,11 @@ public class JatsBackBuilder {
         if (text == null) return false;
         
         String lower = text.toLowerCase(Locale.ROOT).trim();
+
+        // Países usados por sí solos como autor institucional en referencias legales.
+        if (lower.equals("brasil") || lower.equals("brazil")) {
+            return true;
+        }
         
         // Entidades estatales / gubernamentales: "País, Entidad"
         if (lower.matches("^(?:brasil|argentina|colombia|chile|m[eé]xico|per[uú]|uruguay|espa[ñn]a|spain|united states|usa),\\s+.*")) {

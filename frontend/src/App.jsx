@@ -1981,8 +1981,8 @@ export default function App() {
                   No hay documentos guardados en la base de datos aún.
                 </div>
               ) : (
-                <div style={{ border: '1px solid var(--rule)', borderRadius: '4px', overflow: 'hidden' }}>
-                  <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', background: '#fff' }}>
+                <div className="db-table-wrap" style={{ border: '1px solid var(--rule)', borderRadius: '4px', overflow: 'hidden' }}>
+                  <table className="db-table" style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left', background: '#fff' }}>
                     <thead>
                       <tr style={{ background: '#f5f3ee', borderBottom: '1px solid var(--rule)', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace", fontSize: '10.5px' }}>
                         <th style={{ padding: '9px 8px', width: '52px' }}>ID</th>
@@ -1998,34 +1998,36 @@ export default function App() {
                     <tbody>
                       {dbDocs.map((doc) => (
                         <tr key={doc.id} style={{ borderBottom: '1px solid var(--rule)' }}>
-                          <td style={{ padding: '9px 8px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{doc.id}</td>
-                          <td style={{ padding: '9px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <td data-label="ID" style={{ padding: '9px 8px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{doc.id}</td>
+                          <td data-label="Código" style={{ padding: '9px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             <span className="field-tag-badge" style={{ margin: 0 }}>{doc.codigoArticulo || '—'}</span>
                           </td>
                           <td
+                            data-label="Archivo XML"
                             title={doc.nombreArchivo}
                             style={{ padding: '9px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                           >
                             {doc.nombreArchivo}
                           </td>
-                          <td style={{ padding: '9px 8px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: 'var(--ink-soft)', whiteSpace: 'nowrap' }}>
+                          <td data-label="Word (FK)" style={{ padding: '9px 8px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: 'var(--ink-soft)', whiteSpace: 'nowrap' }}>
                             {doc.articuloId ? `Art. #${doc.articuloId}` : '—'}
                           </td>
                           <td
+                            data-label="Generado por"
                             title={doc.usuarioCreador || '—'}
                             style={{ padding: '9px 8px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px', color: 'var(--ink-soft)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                           >
                             {doc.usuarioCreador || '—'}
                           </td>
-                          <td style={{ padding: '9px 8px', whiteSpace: 'nowrap' }}>
+                          <td data-label="Estado" style={{ padding: '9px 8px', whiteSpace: 'nowrap' }}>
                             <span style={{ color: doc.esValido ? 'var(--accent)' : 'var(--mark)', fontWeight: 600, fontSize: '10.5px', fontFamily: "'JetBrains Mono', monospace" }}>
                               {doc.esValido ? '✓ VÁLIDO JATS' : '⚠️ ERRORES'}
                             </span>
                           </td>
-                          <td style={{ padding: '9px 8px', color: 'var(--ink-soft)', fontSize: '11.5px', lineHeight: 1.3 }}>
+                          <td data-label="Fecha guardado" style={{ padding: '9px 8px', color: 'var(--ink-soft)', fontSize: '11.5px', lineHeight: 1.3 }}>
                             {doc.fechaCreacion ? new Date(doc.fechaCreacion).toLocaleString() : '—'}
                           </td>
-                          <td style={{ padding: '9px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <td data-label="Acciones" className="db-actions-cell" style={{ padding: '9px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                               {isEditor && (
                                 <button
@@ -2085,8 +2087,8 @@ export default function App() {
                   No hay archivos Word (.docx) guardados aún.
                 </div>
               ) : (
-                <div style={{ overflowX: 'auto', border: '1px solid var(--rule)', borderRadius: '4px' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left', background: '#fff' }}>
+                <div className="db-table-wrap" style={{ overflowX: 'auto', border: '1px solid var(--rule)', borderRadius: '4px' }}>
+                  <table className="db-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left', background: '#fff' }}>
                     <thead>
                       <tr style={{ background: '#f5f3ee', borderBottom: '1px solid var(--rule)', color: 'var(--ink-soft)', fontFamily: "'JetBrains Mono', monospace", fontSize: '11px' }}>
                         <th style={{ padding: '10px 12px' }}>ID</th>
@@ -2101,23 +2103,23 @@ export default function App() {
                     <tbody>
                       {articulosDb.map((art) => (
                         <tr key={art.id} style={{ borderBottom: '1px solid var(--rule)' }}>
-                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{art.id}</td>
-                          <td style={{ padding: '10px 12px' }}>
+                          <td data-label="ID" style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>#{art.id}</td>
+                          <td data-label="Código" style={{ padding: '10px 12px' }}>
                             <span className="field-tag-badge" style={{ margin: 0 }}>{art.codigoArticulo || '—'}</span>
                           </td>
-                          <td style={{ padding: '10px 12px', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <td data-label="Archivo Word" style={{ padding: '10px 12px', maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {art.nombreArchivo}
                           </td>
-                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
+                          <td data-label="Tamaño" style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
                             {(art.tamanoBytes / 1024).toFixed(1)} KB
                           </td>
-                          <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
+                          <td data-label="Subido por" style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono', monospace", fontSize: '11.5px', color: 'var(--ink-soft)' }}>
                             {art.usuarioSubida || '—'}
                           </td>
-                          <td style={{ padding: '10px 12px', color: 'var(--ink-soft)', fontSize: '12px' }}>
+                          <td data-label="Fecha subida" style={{ padding: '10px 12px', color: 'var(--ink-soft)', fontSize: '12px' }}>
                             {art.fechaSubida ? new Date(art.fechaSubida).toLocaleString() : '—'}
                           </td>
-                          <td style={{ padding: '10px 12px', textAlign: 'right' }}>
+                          <td data-label="Acciones" className="db-actions-cell" style={{ padding: '10px 12px', textAlign: 'right' }}>
                             <div style={{ display: 'inline-flex', gap: '8px' }}>
                               <button
                                 type="button"

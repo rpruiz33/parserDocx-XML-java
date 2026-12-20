@@ -227,4 +227,24 @@ public class ComplianceValidationServiceTest {
         assertThat(report.checksPmc().stream().filter(c -> c.codigo().equals("PMC-39")).findFirst().orElseThrow().cumplido(), is(false));
         assertThat(report.checksScielo().stream().filter(c -> c.codigo().equals("SCI-31")).findFirst().orElseThrow().cumplido(), is(false));
     }
+
+    @Test
+    public void diagnose5939And6032() throws Exception {
+        var converter = new DocxToJatsConverter();
+        for (String[] pair : new String[][]{
+                {"5939", "../ID-5939_Eich et al_XML-es (2).docx"},
+                {"6032", "../ID-6032_Perner+et+al_Word-XML.docx"}
+        }) {
+            java.nio.file.Path p = java.nio.file.Path.of(pair[1]);
+            if (!java.nio.file.Files.exists(p)) continue;
+            var res = converter.convert(new java.io.FileInputStream(p.toFile()), p.getFileName().toString());
+            var val = com.converter.docxjats.service.jats.JatsValidator.validate(res.getXml());
+            var rep = service.auditCompliance(res.getXml());
+            System.out.println("=== DIAG " + pair[0] + " ===");
+            System.out.println("JatsValidator valid=" + val.isValid() + " errors=" + val.errors());
+            System.out.println("PMC apto=" + rep.pmcApto() + " | SciELO apto=" + rep.scieloApto());
+            rep.checksPmc().stream().filter(c -> !c.cumplido()).forEach(c -> System.out.println("  FAIL PMC " + c.codigo() + ": " + c.nombre() + " -> " + c.detalle()));
+            rep.checksScielo().stream().filter(c -> !c.cumplido()).forEach(c -> System.out.println("  FAIL SCI " + c.codigo() + ": " + c.nombre() + " -> " + c.detalle()));
+        }
+    }
 }
