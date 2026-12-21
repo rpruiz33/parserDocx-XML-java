@@ -79,7 +79,8 @@ public class ConvertController {
                 articuloId = articuloGuardado.getId();
                 var report = complianceService.auditCompliance(preview.xml());
                 boolean esValido = report.pmcApto() && report.scieloApto();
-                documentoService.guardar(originalName, codigo, preview.xml(), esValido, creador, articuloGuardado);
+                String xmlName = toXmlFilename(originalName);
+                documentoService.guardar(xmlName, codigo, preview.xml(), esValido, creador, articuloGuardado);
             } catch (Exception ex) {
                 // Se registra advertencia para no interrumpir la previsualización si la base de datos no está disponible
                 System.err.println("[ConvertController] Advertencia: No se pudo auto-guardar en BD: " + ex.getMessage());
@@ -98,6 +99,12 @@ public class ConvertController {
         if (filename == null) return "";
         Matcher m = NUMBER_PATTERN.matcher(filename);
         return m.find() ? m.group() : "";
+    }
+
+    private String toXmlFilename(String filename) {
+        if (filename == null || filename.isBlank()) return "documento.xml";
+        String stripped = filename.replaceAll("(?i)\\.docx$", "");
+        return stripped.toLowerCase().endsWith(".xml") ? stripped : stripped + ".xml";
     }
 
     /**

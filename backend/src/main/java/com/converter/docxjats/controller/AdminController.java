@@ -29,15 +29,18 @@ public class AdminController {
     private final IDocumentoXmlService documentoService;
     private final EditorAccessGuard accessGuard;
     private final IComplianceValidationService complianceService;
+    private final AuthTokenManager tokenManager;
 
     public AdminController(UsuarioRepository usuarioRepository,
                            IDocumentoXmlService documentoService,
                            EditorAccessGuard accessGuard,
-                           IComplianceValidationService complianceService) {
+                           IComplianceValidationService complianceService,
+                           AuthTokenManager tokenManager) {
         this.usuarioRepository = usuarioRepository;
         this.documentoService = documentoService;
         this.accessGuard = accessGuard;
         this.complianceService = complianceService;
+        this.tokenManager = tokenManager;
     }
 
     @GetMapping("/usuarios")
@@ -82,6 +85,9 @@ public class AdminController {
                 .map(u -> {
                     u.setActivo(activo);
                     Usuario guardado = usuarioRepository.save(u);
+                    if (!activo) {
+                        tokenManager.invalidateAllUserSessions(id);
+                    }
                     return ResponseEntity.<Object>ok(toResumen(guardado));
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -109,6 +115,7 @@ public class AdminController {
                 .map(u -> {
                     u.setRol(nuevoRol);
                     Usuario guardado = usuarioRepository.save(u);
+                    tokenManager.invalidateAllUserSessions(id);
                     return ResponseEntity.<Object>ok(toResumen(guardado));
                 })
                 .orElse(ResponseEntity.notFound().build());

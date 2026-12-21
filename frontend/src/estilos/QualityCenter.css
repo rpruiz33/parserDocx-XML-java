@@ -1,0 +1,270 @@
+/* Centro de Calidad, Auditoría PMC/SciELO y Stylecheckers */
+.quality-sheet {
+  background: #ffffff;
+  border-top-color: var(--accent-dark);
+}
+
+.quality-header {
+  margin-bottom: 16px;
+}
+
+.quality-info h3 {
+  font-family: 'Source Serif 4', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.quality-info p {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.stylechecker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.btn-validator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.validator-icon {
+  font-weight: bold;
+}
+
+.scielo-btn {
+  background: #fff5f5;
+  color: #c53030;
+  border-color: #feb2b2;
+}
+
+.scielo-btn:hover {
+  background: #fed7d7;
+  color: #9b2c2c;
+  transform: translateY(-1px);
+}
+
+.pmc-btn {
+  background: #ebf8ff;
+  color: #2b6cb0;
+  border-color: #bee3f8;
+}
+
+.pmc-btn:hover {
+  background: #bee3f8;
+  color: #2c5282;
+  transform: translateY(-1px);
+}
+
+.copy-btn {
+  background: #f7fafc;
+  color: var(--ink);
+  border-color: var(--rule);
+}
+
+.copy-btn:hover {
+  background: #edf2f7;
+  transform: translateY(-1px);
+}
+
+.compliance-overview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #fdf4f4 100%);
+  border: 1px solid #e6cccc;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(128, 0, 0, 0.06);
+  flex-wrap: wrap;
+}
+
+.compliance-overview-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.compliance-ring-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+}
+
+.compliance-ring-svg {
+  transform: rotate(-90deg);
+  width: 68px;
+  height: 68px;
+}
+
+.compliance-ring-bg {
+  fill: none;
+  stroke: #f0dada;
+  stroke-width: 6;
+}
+
+.compliance-ring-progress {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.compliance-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.compliance-overview-title {
+  font-family: 'Source Serif 4', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 3px;
+}
+
+.compliance-overview-sub {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.compliance-overview-pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.compliance-stat-pill {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px;
+  background: #fff;
+  border: 1px solid #e6cccc;
+  border-radius: 6px;
+  min-width: 110px;
+}
+
+.compliance-stat-pill-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.compliance-stat-pill-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.compliance-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.compliance-card {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 14px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compliance-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.compliance-status-badge {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.compliance-status-badge.apto {
+  background: #fdf2f2;
+  color: #800000;
+  border: 1px solid #e6b8b8;
+}
+
+.compliance-status-badge.warn {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #ef4444;
+}
+
+.compliance-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.compliance-meter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+}
+
+.compliance-meter-pct {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.compliance-meter-count {
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.compliance-progress-track {
+  width: 100%;
+  height: 8px;
+  background: #f3e4e4;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.compliance-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+

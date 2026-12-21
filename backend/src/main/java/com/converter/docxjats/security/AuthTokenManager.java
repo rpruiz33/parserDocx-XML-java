@@ -92,6 +92,14 @@ public class AuthTokenManager {
         activeSessions.remove(token);
     }
 
+    /**
+     * Cierra todas las sesiones activas de un usuario (al cambiar clave, rol o desactivar cuenta).
+     */
+    public void invalidateAllUserSessions(Long userId) {
+        if (userId == null) return;
+        activeSessions.entrySet().removeIf(entry -> userId.equals(entry.getValue().userId()));
+    }
+
     private String sha256(String input) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");

@@ -783,6 +783,20 @@ Se actualizaron y ejecutaron las pruebas unitarias y de integración en [JatsCon
 
 ---
 
+## 17. Modularización del Frontend en React (`componentes/`, `estilos/`, `utils/`) — Diciembre 2026
+
+Para mejorar la mantenibilidad y separación de responsabilidades en la interfaz web, se refactorizó `frontend/src/App.jsx` y `frontend/src/index.css` distribuyendo el código en tres directorios especializados:
+
+| Carpeta | Archivos | Responsabilidad |
+|:---|:---|:---|
+| **`frontend/src/componentes/`** | `AuthBar.jsx`, `AuthModal.jsx`, `Masthead.jsx`, `UploadSection.jsx`, `DatabaseRecords.jsx`, `AdminPanel.jsx`, `FrontEditorSection.jsx`, `QualityCenter.jsx`, `XmlViewerSection.jsx`, `AutoInput.jsx`, `FieldLabel.jsx` | Componentes de interfaz desacoplados por dominio funcional. |
+| **`frontend/src/estilos/`** | `AuthBar.css`, `AuthModal.css`, `Masthead.css`, `UploadSection.css`, `DatabaseRecords.css`, `AdminPanel.css`, `FrontEditorSection.css`, `QualityCenter.css`, `XmlViewerSection.css`, `FormFields.css` | Hojas de estilo dedicadas por componente, manteniendo en `index.css` únicamente las variables globales y estilos base. |
+| **`frontend/src/utils/`** | `xmlUtils.js`, `frontValidation.js` | Resaltado XML, parseo de autores/afiliaciones, plantillas editoriales y validación de los 4 Bloques. |
+
+La compilación de producción (`npm run build` con Vite 5.4.21) verificó la transformación de los 55 módulos sin errores.
+
+---
+
 ## 16. Conclusión y Estado de Cumplimiento
 
 El trabajo realizado en la Práctica Profesionalizante cumple de manera exhaustiva con los objetivos de:

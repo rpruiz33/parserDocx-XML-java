@@ -68,12 +68,12 @@ public class AuthServiceImpl implements IAuthService {
         }
 
         Usuario usuario = usuarioOpt.get();
-        if (!usuario.isActivo()) {
-            throw new IllegalStateException("La cuenta de usuario está desactivada");
-        }
-
         if (!tokenManager.verifyPassword(request.getPassword(), usuario.getPasswordHash())) {
             throw new IllegalArgumentException("Credenciales incorrectas");
+        }
+
+        if (!usuario.isActivo()) {
+            throw new IllegalStateException("La cuenta de usuario está desactivada");
         }
 
         String token = tokenManager.createSessionToken(
@@ -135,7 +135,7 @@ public class AuthServiceImpl implements IAuthService {
         }
 
         if (usuarioRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("El correo electrónico ya está registrado");
+            throw new IllegalArgumentException("No se pudo completar el registro con los datos proporcionados.");
         }
 
         // Generar username y nombre a partir del email o de los campos provistos
