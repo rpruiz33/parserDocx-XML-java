@@ -72,7 +72,7 @@ export default function DatabaseRecords({
                     const xmlDisplayName = doc.nombreArchivo
                       ? (doc.nombreArchivo.toLowerCase().endsWith('.xml')
                         ? doc.nombreArchivo
-                        : `${doc.nombreArchivo.replace(/\.docx$/i, '')}.xml`)
+                        : `${doc.nombreArchivo.replace(/\.(docx?)$/i, '')}.xml`)
                       : 'documento.xml'
                     return (
                     <tr key={doc.id}>

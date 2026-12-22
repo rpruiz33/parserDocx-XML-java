@@ -39,7 +39,7 @@ public class DocumentoXmlServiceImpl implements IDocumentoXmlService {
         if (contenidoXml == null || contenidoXml.isBlank()) {
             throw new IllegalArgumentException("El contenido XML no puede estar vacío.");
         }
-        String archivo = (nombreArchivo != null && !nombreArchivo.isBlank()) ? nombreArchivo.trim() : "documento.xml";
+        String archivo = normalizeXmlFilename(nombreArchivo);
         DocumentoXml entidad = new DocumentoXml(archivo, codigoArticulo, contenidoXml, esValido);
         if (usuarioCreador != null && !usuarioCreador.isBlank()) {
             entidad.setUsuarioCreador(usuarioCreador.trim());
@@ -48,6 +48,14 @@ public class DocumentoXmlServiceImpl implements IDocumentoXmlService {
             entidad.setArticulo(articulo);
         }
         return repository.save(entidad);
+    }
+
+    private String normalizeXmlFilename(String nombreArchivo) {
+        if (nombreArchivo == null || nombreArchivo.isBlank()) {
+            return "documento.xml";
+        }
+        String trimmed = nombreArchivo.trim().replaceAll("(?i)\\.(docx?|xml)$", "");
+        return (trimmed.isEmpty() ? "documento" : trimmed) + ".xml";
     }
 
     @Override
@@ -91,7 +99,7 @@ public class DocumentoXmlServiceImpl implements IDocumentoXmlService {
     private DocumentoXmlResumenDto toResumenDto(DocumentoXml doc) {
         return new DocumentoXmlResumenDto(
                 doc.getId(),
-                doc.getNombreArchivo(),
+                normalizeXmlFilename(doc.getNombreArchivo()),
                 doc.getCodigoArticulo(),
                 doc.isEsValido(),
                 doc.getUsuarioCreador(),

@@ -149,8 +149,10 @@ public class DocumentoXmlController {
 
         byte[] bytes = doc.getContenidoXml().getBytes(StandardCharsets.UTF_8);
         String filename = doc.getNombreArchivo();
-        if (!filename.toLowerCase().endsWith(".xml")) {
-            filename = filename.replaceAll("(?i)\\.docx$", "") + ".xml";
+        if (filename == null || filename.isBlank()) {
+            filename = "documento.xml";
+        } else if (!filename.toLowerCase().endsWith(".xml")) {
+            filename = filename.replaceAll("(?i)\\.(docx?)$", "") + ".xml";
         }
 
         HttpHeaders headers = new HttpHeaders();

@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS documentos_xml (
 -- ---------------------------------------------------------------------
 INSERT INTO documentos_xml (nombre_archivo, codigo_articulo, contenido_xml, es_valido)
 VALUES (
-    'articulo-6032.docx',
+    'articulo-6032.xml',
     '6032',
     '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.1 20151215//EN" "https://jats.nlm.nih.gov/publishing/1.1/JATS-journalpublishing1.dtd"><article article-type="research-article" dtd-version="1.1" specific-use="sps-1.9" xml:lang="es"><front><journal-meta><journal-title>Salud Colectiva</journal-title></journal-meta><article-meta><article-id pub-id-type="publisher-id">6032</article-id></article-meta></front><body><p>Texto del artículo</p></body><back></back></article>',
     TRUE
