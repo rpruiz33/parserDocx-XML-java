@@ -32,15 +32,6 @@ public class Usuario {
     @Column(name = "rol", nullable = false, length = 30)
     private String rol; // ROLE_EDITOR, ROLE_ADMIN
 
-    @Column(name = "auth_provider", length = 30)
-    private String authProvider = "LOCAL"; // LOCAL, GOOGLE
-
-    @Column(name = "provider_id", length = 100)
-    private String providerId;
-
-    @Column(name = "avatar_url", length = 500)
-    private String avatarUrl;
-
     @Column(name = "doi", length = 150)
     private String doi;
 
@@ -117,30 +108,6 @@ public class Usuario {
 
     public void setRol(String rol) {
         this.rol = rol;
-    }
-
-    public String getAuthProvider() {
-        return authProvider;
-    }
-
-    public void setAuthProvider(String authProvider) {
-        this.authProvider = authProvider;
-    }
-
-    public String getProviderId() {
-        return providerId;
-    }
-
-    public void setProviderId(String providerId) {
-        this.providerId = providerId;
-    }
-
-    public String getAvatarUrl() {
-        return avatarUrl;
-    }
-
-    public void setAvatarUrl(String avatarUrl) {
-        this.avatarUrl = avatarUrl;
     }
 
     public boolean isActivo() {

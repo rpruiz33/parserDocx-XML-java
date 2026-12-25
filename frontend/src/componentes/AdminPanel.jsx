@@ -148,15 +148,13 @@ export default function AdminPanel({
                     <td>{u.nombreCompleto}</td>
                     <td style={{ color: 'var(--ink-soft)' }}>{u.email || '—'}</td>
                     <td>
-                      <select
-                        value={u.rol}
-                        disabled={isSelf}
-                        onChange={(e) => handleChangeUserRole(u, e.target.value)}
-                        style={{ padding: '4px 8px', fontSize: '12px', border: '1px solid var(--rule)', borderRadius: '4px', background: isSelf ? '#f5f3ee' : '#fff' }}
+                      <span
+                        className="field-tag-badge"
+                        style={{ margin: 0 }}
+                        title={u.rol === 'ROLE_ADMIN' ? 'Administrador único del sistema' : 'Editor científico'}
                       >
-                        <option value="ROLE_EDITOR">Editor</option>
-                        <option value="ROLE_ADMIN">Administrador</option>
-                      </select>
+                        {u.rol === 'ROLE_ADMIN' ? 'Administrador (único)' : 'Editor'}
+                      </span>
                     </td>
                     <td>
                       <span style={{

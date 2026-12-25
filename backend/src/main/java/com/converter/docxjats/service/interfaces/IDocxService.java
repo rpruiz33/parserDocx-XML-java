@@ -1,6 +1,7 @@
 package com.converter.docxjats.service.interfaces;
 
 import com.converter.docxjats.dto.ConversionPreviewDto;
+import com.converter.docxjats.dto.ConversionResult;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -20,6 +21,9 @@ public interface IDocxService {
     // ── Conversión ────────────────────────────────────────────────────
     /** Genera una vista previa del XML JATS sin descargarlo. */
     ConversionPreviewDto preview(InputStream inputStream, String originalFilename) throws IOException;
+
+    /** Ejecuta la conversión completa devolviendo el XML y las imágenes extraídas. */
+    ConversionResult convertFull(InputStream inputStream, String originalFilename) throws IOException;
 
     /** Convierte el .docx a bytes UTF-8 del XML JATS resultante. */
     byte[] convertToXmlBytes(InputStream inputStream, String originalFilename) throws IOException;

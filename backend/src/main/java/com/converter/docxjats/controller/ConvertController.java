@@ -1,6 +1,7 @@
 package com.converter.docxjats.controller;
 
 import com.converter.docxjats.dto.ConversionPreviewDto;
+import com.converter.docxjats.dto.ConversionResult;
 import com.converter.docxjats.entity.Articulo;
 import com.converter.docxjats.security.EditorAccessGuard;
 import com.converter.docxjats.service.interfaces.IArticuloService;
@@ -60,9 +61,11 @@ public class ConvertController {
         try {
             docxService.validateDocx(file != null ? file.getOriginalFilename() : null, file == null || file.isEmpty());
             byte[] docxBytes = file.getBytes();
-            ConversionPreviewDto preview = docxService.preview(new java.io.ByteArrayInputStream(docxBytes), file.getOriginalFilename());
+            ConversionResult conversion = docxService.convertFull(new java.io.ByteArrayInputStream(docxBytes), file.getOriginalFilename());
+            String xml = conversion.getXml();
+            int imageCount = conversion.getImages().size();
 
-            // Persistencia automática en MySQL: guarda el Word (.docx) en `articulos` y lo vincula como FK en `documentos_xml`
+            // Persistencia automática en MySQL: guarda el Word (.docx) en `articulos`, sus imágenes en `imagenes_articulo` y el XML en `documentos_xml`
             Long articuloId = null;
             try {
                 String originalName = file.getOriginalFilename();
@@ -77,16 +80,17 @@ public class ConvertController {
                         creador
                 );
                 articuloId = articuloGuardado.getId();
-                var report = complianceService.auditCompliance(preview.xml());
+                articuloService.guardarImagenes(articuloGuardado, conversion.getImages());
+                var report = complianceService.auditCompliance(xml);
                 boolean esValido = report.pmcApto() && report.scieloApto();
                 String xmlName = toXmlFilename(originalName);
-                documentoService.guardar(xmlName, codigo, preview.xml(), esValido, creador, articuloGuardado);
+                documentoService.guardar(xmlName, codigo, xml, esValido, creador, articuloGuardado);
             } catch (Exception ex) {
                 // Se registra advertencia para no interrumpir la previsualización si la base de datos no está disponible
                 System.err.println("[ConvertController] Advertencia: No se pudo auto-guardar en BD: " + ex.getMessage());
             }
 
-            return ResponseEntity.ok(new ConversionPreviewDto(preview.xml(), preview.imageCount(), articuloId));
+            return ResponseEntity.ok(new ConversionPreviewDto(xml, imageCount, articuloId));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {

@@ -39,7 +39,7 @@ public class AuthServiceImpl implements IAuthService {
             usuarioRepository.save(editor);
         }
 
-        if (!usuarioRepository.existsByUsername("admin")) {
+        if (!usuarioRepository.existsByUsername("admin") && usuarioRepository.countByRol("ROLE_ADMIN") == 0) {
             Usuario admin = new Usuario(
                     "admin",
                     tokenManager.hashPassword("admin123"),
@@ -89,9 +89,7 @@ public class AuthServiceImpl implements IAuthService {
                 usuario.getUsername(),
                 usuario.getNombreCompleto(),
                 usuario.getEmail(),
-                usuario.getRol(),
-                usuario.getAvatarUrl(),
-                usuario.getAuthProvider()
+                usuario.getRol()
         );
     }
 
@@ -164,7 +162,6 @@ public class AuthServiceImpl implements IAuthService {
                 email,
                 "ROLE_EDITOR"
         );
-        nuevo.setAuthProvider("LOCAL");
         nuevo.setDoi(doi);
         nuevo.setOtraRevista(otraRevista);
         nuevo.setOrcid(orcid);
@@ -183,9 +180,7 @@ public class AuthServiceImpl implements IAuthService {
                 guardado.getUsername(),
                 guardado.getNombreCompleto(),
                 guardado.getEmail(),
-                guardado.getRol(),
-                guardado.getAvatarUrl(),
-                guardado.getAuthProvider()
+                guardado.getRol()
         );
     }
 

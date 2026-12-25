@@ -65,9 +65,7 @@ public class AuthController {
                 usuario.getUsername(),
                 usuario.getNombreCompleto(),
                 usuario.getEmail(),
-                usuario.getRol(),
-                usuario.getAvatarUrl(),
-                usuario.getAuthProvider()
+                usuario.getRol()
         ));
     }
 

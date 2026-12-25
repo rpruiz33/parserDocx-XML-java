@@ -523,8 +523,16 @@ export default function App() {
 
   const applyPreset = (presetKey) => {
     const preset = presetKey === 'salud-colectiva' ? PRESET_SALUD_COLECTIVA : PRESET_GENERICO
-    setFront((prev) => ({ ...prev, ...preset }))
-    setStatus({ type: 'ok', message: `Plantilla aplicada: ${presetKey === 'salud-colectiva' ? 'Salud Colectiva (UNLa)' : 'Revista Científica Genérica'}` })
+    setFront((prev) => ({
+      ...prev,
+      ...preset,
+      ...(presetKey !== 'salud-colectiva' ? { authors: [] } : {}),
+    }))
+    setFrontValidationAttempted(false)
+    setStatus({
+      type: 'ok',
+      message: `Plantilla aplicada: ${presetKey === 'salud-colectiva' ? 'Salud Colectiva (UNLa)' : 'Revista Científica Multirevista (campos limpios)'}`,
+    })
   }
 
   const handleLicensePresetChange = (key) => {

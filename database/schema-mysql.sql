@@ -1,5 +1,6 @@
 -- =====================================================================
--- Esquema Minimalista de Tabla Única para Almacenar XML JATS
+-- Esquema Completo para Almacenar Usuarios, Artículos DOCX y XML JATS
+-- Compatible con Ingeniería Reversa (DER) en MySQL Workbench
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS docx_jats_db
@@ -9,27 +10,87 @@ CREATE DATABASE IF NOT EXISTS docx_jats_db
 USE docx_jats_db;
 
 -- ---------------------------------------------------------------------
--- Tabla Única: documentos_xml
--- Almacena directamente el contenido completo del XML generado
+-- 1. Tabla: usuarios
+-- Gestiona editores y administradores del sistema editorial
 -- ---------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS documentos_xml (
+CREATE TABLE IF NOT EXISTS usuarios (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre_archivo VARCHAR(200) NOT NULL COMMENT 'Nombre del archivo .docx o .xml (ej: articulo-6032.docx)',
-    codigo_articulo VARCHAR(50) NULL COMMENT 'Identificador del artículo si se conoce (ej: 6032, 5939)',
-    contenido_xml LONGTEXT NOT NULL COMMENT 'Contenido XML JATS completo',
-    es_valido BOOLEAN NOT NULL DEFAULT TRUE COMMENT 'Indica si pasó la validación de estructura JATS',
-    fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha y hora de guardado',
-    INDEX idx_codigo (codigo_articulo),
-    INDEX idx_nombre (nombre_archivo)
+    username VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(120) NOT NULL,
+    nombre_completo VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NULL,
+    rol VARCHAR(30) NOT NULL COMMENT 'ROLE_EDITOR, ROLE_ADMIN (único administrador)',
+    doi VARCHAR(150) NULL,
+    otra_revista BOOLEAN NOT NULL DEFAULT FALSE,
+    orcid VARCHAR(100) NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE INDEX idx_usuario_username (username),
+    CONSTRAINT chk_usuario_rol CHECK (rol IN ('ROLE_EDITOR', 'ROLE_ADMIN'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- Ejemplo de Inserción
+-- 2. Tabla: articulos
+-- Almacena los manuscritos originales en formato Microsoft Word (.docx)
 -- ---------------------------------------------------------------------
-INSERT INTO documentos_xml (nombre_archivo, codigo_articulo, contenido_xml, es_valido)
-VALUES (
-    'articulo-6032.xml',
-    '6032',
-    '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.1 20151215//EN" "https://jats.nlm.nih.gov/publishing/1.1/JATS-journalpublishing1.dtd"><article article-type="research-article" dtd-version="1.1" specific-use="sps-1.9" xml:lang="es"><front><journal-meta><journal-title>Salud Colectiva</journal-title></journal-meta><article-meta><article-id pub-id-type="publisher-id">6032</article-id></article-meta></front><body><p>Texto del artículo</p></body><back></back></article>',
-    TRUE
-);
+CREATE TABLE IF NOT EXISTS articulos (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre_archivo VARCHAR(255) NOT NULL,
+    codigo_articulo VARCHAR(50) NULL,
+    titulo TEXT NULL,
+    tipo_contenido VARCHAR(120) NULL,
+    tamano_bytes BIGINT NOT NULL,
+    contenido_docx LONGTEXT NOT NULL COMMENT 'Archivo .docx codificado en Base64',
+    contenido_texto LONGTEXT NULL COMMENT 'Texto plano extraído del .docx para inspección directa',
+    usuario_subida VARCHAR(50) NULL,
+    fecha_subida DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_articulo_codigo (codigo_articulo),
+    INDEX idx_articulo_nombre (nombre_archivo),
+    CONSTRAINT fk_articulo_usuario
+        FOREIGN KEY (usuario_subida) REFERENCES usuarios (username)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 3. Tabla: documentos_xml
+-- Almacena el contenido completo del XML JATS generado y su relación
+-- con el artículo Word de origen y el usuario creador
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS documentos_xml (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre_archivo VARCHAR(200) NOT NULL COMMENT 'Nombre del archivo .xml (ej: articulo-6032.xml)',
+    codigo_articulo VARCHAR(50) NULL COMMENT 'Identificador del artículo si se conoce (ej: 6032, 5939)',
+    contenido_xml LONGTEXT NOT NULL COMMENT 'Contenido XML JATS completo',
+    es_valido BOOLEAN NOT NULL DEFAULT TRUE COMMENT 'Indica si pasó la validación de estructura JATS',
+    usuario_creador VARCHAR(50) NULL,
+    articulo_id BIGINT NULL,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Fecha y hora de guardado',
+    INDEX idx_codigo (codigo_articulo),
+    INDEX idx_nombre (nombre_archivo),
+    CONSTRAINT fk_documento_xml_articulo
+        FOREIGN KEY (articulo_id) REFERENCES articulos (id)
+        ON DELETE SET NULL,
+    CONSTRAINT fk_documento_xml_usuario
+        FOREIGN KEY (usuario_creador) REFERENCES usuarios (username)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- 4. Tabla: imagenes_articulo
+-- Almacena cada imagen extraída del .docx en formato Base64 (LONGTEXT)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS imagenes_articulo (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    articulo_id BIGINT NOT NULL,
+    nombre_archivo VARCHAR(150) NOT NULL,
+    mime_type VARCHAR(80) NULL,
+    tamano_bytes BIGINT NOT NULL,
+    contenido_base64 LONGTEXT NOT NULL COMMENT 'Imagen extraída codificada en Base64',
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_imagen_articulo_id (articulo_id),
+    CONSTRAINT fk_imagen_articulo
+        FOREIGN KEY (articulo_id) REFERENCES articulos (id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

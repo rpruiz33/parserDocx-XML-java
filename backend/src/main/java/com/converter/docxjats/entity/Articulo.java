@@ -35,8 +35,13 @@ public class Articulo {
 
     @Lob
     @Basic(fetch = FetchType.LAZY)
-    @Column(name = "contenido_docx", nullable = false, columnDefinition = "LONGBLOB")
-    private byte[] contenidoDocx;
+    @Column(name = "contenido_docx", nullable = false, columnDefinition = "LONGTEXT")
+    private String contenidoDocx;
+
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "contenido_texto", columnDefinition = "LONGTEXT")
+    private String contenidoTexto;
 
     @Column(name = "usuario_subida", length = 100)
     private String usuarioSubida;
@@ -48,13 +53,15 @@ public class Articulo {
         this.fechaSubida = LocalDateTime.now();
     }
 
-    public Articulo(String nombreArchivo, String codigoArticulo, String tipoContenido, byte[] contenidoDocx, String usuarioSubida) {
+    public Articulo(String nombreArchivo, String codigoArticulo, String tipoContenido,
+                    String contenidoDocxBase64, String contenidoTexto, long tamanoBytes, String usuarioSubida) {
         this.nombreArchivo = nombreArchivo;
         this.codigoArticulo = codigoArticulo != null ? codigoArticulo : "";
         this.titulo = nombreArchivo;
         this.tipoContenido = tipoContenido;
-        this.contenidoDocx = contenidoDocx;
-        this.tamanoBytes = contenidoDocx != null ? contenidoDocx.length : 0L;
+        this.contenidoDocx = contenidoDocxBase64;
+        this.contenidoTexto = contenidoTexto;
+        this.tamanoBytes = tamanoBytes;
         this.usuarioSubida = usuarioSubida;
         this.fechaSubida = LocalDateTime.now();
     }
@@ -99,12 +106,20 @@ public class Articulo {
         this.tamanoBytes = tamanoBytes;
     }
 
-    public byte[] getContenidoDocx() {
+    public String getContenidoDocx() {
         return contenidoDocx;
     }
 
-    public void setContenidoDocx(byte[] contenidoDocx) {
+    public void setContenidoDocx(String contenidoDocx) {
         this.contenidoDocx = contenidoDocx;
+    }
+
+    public String getContenidoTexto() {
+        return contenidoTexto;
+    }
+
+    public void setContenidoTexto(String contenidoTexto) {
+        this.contenidoTexto = contenidoTexto;
     }
 
     public String getUsuarioSubida() {

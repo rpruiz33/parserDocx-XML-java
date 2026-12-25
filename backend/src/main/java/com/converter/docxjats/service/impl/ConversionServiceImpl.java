@@ -47,6 +47,11 @@ public class ConversionServiceImpl implements IDocxService, IPackageExportServic
     }
 
     @Override
+    public ConversionResult convertFull(InputStream inputStream, String originalFilename) throws IOException {
+        return converter.convert(inputStream, originalFilename);
+    }
+
+    @Override
     public byte[] convertToXmlBytes(InputStream inputStream, String originalFilename) throws IOException {
         ConversionResult result = converter.convert(inputStream, originalFilename);
         return result.getXml().getBytes(StandardCharsets.UTF_8);

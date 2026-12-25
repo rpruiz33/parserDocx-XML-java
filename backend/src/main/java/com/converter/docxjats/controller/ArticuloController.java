@@ -62,7 +62,8 @@ public class ArticuloController {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(mediaType);
         headers.setContentDisposition(ContentDisposition.attachment().filename(filename).build());
-        return new ResponseEntity<>(art.getContenidoDocx(), headers, HttpStatus.OK);
+        byte[] docxBytes = java.util.Base64.getDecoder().decode(art.getContenidoDocx());
+        return new ResponseEntity<>(docxBytes, headers, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")

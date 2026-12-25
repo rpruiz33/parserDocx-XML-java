@@ -7,24 +7,16 @@ public class AuthResponse {
     private String nombreCompleto;
     private String email;
     private String rol;
-    private String avatarUrl;
-    private String authProvider;
 
     public AuthResponse() {}
 
     public AuthResponse(String token, Long id, String username, String nombreCompleto, String email, String rol) {
-        this(token, id, username, nombreCompleto, email, rol, null, "LOCAL");
-    }
-
-    public AuthResponse(String token, Long id, String username, String nombreCompleto, String email, String rol, String avatarUrl, String authProvider) {
         this.token = token;
         this.id = id;
         this.username = username;
         this.nombreCompleto = nombreCompleto;
         this.email = email;
         this.rol = rol;
-        this.avatarUrl = avatarUrl;
-        this.authProvider = authProvider;
     }
 
     public String getToken() {
@@ -73,22 +65,6 @@ public class AuthResponse {
 
     public void setRol(String rol) {
         this.rol = rol;
-    }
-
-    public String getAvatarUrl() {
-        return avatarUrl;
-    }
-
-    public void setAvatarUrl(String avatarUrl) {
-        this.avatarUrl = avatarUrl;
-    }
-
-    public String getAuthProvider() {
-        return authProvider;
-    }
-
-    public void setAuthProvider(String authProvider) {
-        this.authProvider = authProvider;
     }
 }
 

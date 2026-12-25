@@ -339,7 +339,7 @@ export default function FrontEditorSection({
                   <FieldLabel title="DOI del Artículo" tag="pub-id-type='doi'" />
                   <AutoInput
                     value={front.doi || ''}
-                    placeholder="10.18294/sc.2026.xxxx"
+                    placeholder="Ej. 10.1234/revista.2026.001"
                     minChars={24}
                     className={getFrontFieldError('doi') ? 'field-input-error' : ''}
                     onChange={(e) => updateFrontField('doi', e.target.value)}

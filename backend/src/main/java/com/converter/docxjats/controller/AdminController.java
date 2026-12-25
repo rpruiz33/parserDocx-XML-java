@@ -111,6 +111,10 @@ public class AdminController {
             return ResponseEntity.badRequest().body(Map.of("error", "Rol inválido. Valores permitidos: ROLE_EDITOR, ROLE_ADMIN."));
         }
 
+        if ("ROLE_ADMIN".equals(nuevoRol)) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Solo puede existir un único Administrador en el sistema."));
+        }
+
         return usuarioRepository.findById(id)
                 .map(u -> {
                     u.setRol(nuevoRol);

@@ -3,13 +3,21 @@ package com.converter.docxjats.service.impl;
 import com.converter.docxjats.dto.ArticuloResumenDto;
 import com.converter.docxjats.entity.Articulo;
 import com.converter.docxjats.entity.DocumentoXml;
+import com.converter.docxjats.entity.ImagenArticulo;
 import com.converter.docxjats.repository.ArticuloRepository;
 import com.converter.docxjats.repository.DocumentoXmlRepository;
+import com.converter.docxjats.repository.ImagenArticuloRepository;
 import com.converter.docxjats.service.interfaces.IArticuloService;
+import org.apache.poi.xwpf.extractor.XWPFWordExtractor;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayInputStream;
+import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -21,11 +29,14 @@ public class ArticuloServiceImpl implements IArticuloService {
 
     private final ArticuloRepository articuloRepository;
     private final DocumentoXmlRepository documentoXmlRepository;
+    private final ImagenArticuloRepository imagenArticuloRepository;
 
     public ArticuloServiceImpl(ArticuloRepository articuloRepository,
-                               DocumentoXmlRepository documentoXmlRepository) {
+                               DocumentoXmlRepository documentoXmlRepository,
+                               ImagenArticuloRepository imagenArticuloRepository) {
         this.articuloRepository = articuloRepository;
         this.documentoXmlRepository = documentoXmlRepository;
+        this.imagenArticuloRepository = imagenArticuloRepository;
     }
 
     @Override
@@ -34,8 +45,49 @@ public class ArticuloServiceImpl implements IArticuloService {
             throw new IllegalArgumentException("El archivo Word (.docx) no puede estar vacío.");
         }
         String archivo = (nombreArchivo != null && !nombreArchivo.isBlank()) ? nombreArchivo.trim() : "articulo.docx";
-        Articulo articulo = new Articulo(archivo, codigoArticulo, tipoContenido, contenidoDocx, usuarioSubida);
+        String base64Docx = Base64.getEncoder().encodeToString(contenidoDocx);
+        String plainText = extractPlainText(contenidoDocx);
+        Articulo articulo = new Articulo(archivo, codigoArticulo, tipoContenido, base64Docx, plainText, contenidoDocx.length, usuarioSubida);
         return articuloRepository.save(articulo);
+    }
+
+    @Override
+    public void guardarImagenes(Articulo articulo, Map<String, byte[]> images) {
+        if (articulo == null || images == null || images.isEmpty()) return;
+        for (Map.Entry<String, byte[]> entry : images.entrySet()) {
+            byte[] bytes = entry.getValue();
+            if (bytes == null || bytes.length == 0) continue;
+            String nombre = entry.getKey();
+            String base64 = Base64.getEncoder().encodeToString(bytes);
+            imagenArticuloRepository.save(new ImagenArticulo(
+                    articulo,
+                    nombre,
+                    detectMimeType(nombre),
+                    bytes.length,
+                    base64
+            ));
+        }
+    }
+
+    private String detectMimeType(String filename) {
+        if (filename == null) return "application/octet-stream";
+        String lower = filename.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".gif")) return "image/gif";
+        if (lower.endsWith(".webp")) return "image/webp";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".tif") || lower.endsWith(".tiff")) return "image/tiff";
+        return "application/octet-stream";
+    }
+
+    private String extractPlainText(byte[] docxBytes) {
+        try (XWPFDocument doc = new XWPFDocument(new ByteArrayInputStream(docxBytes));
+             XWPFWordExtractor extractor = new XWPFWordExtractor(doc)) {
+            return extractor.getText();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     @Override
@@ -88,6 +140,7 @@ public class ArticuloServiceImpl implements IArticuloService {
         if (!vinculados.isEmpty()) {
             documentoXmlRepository.saveAll(vinculados);
         }
+        imagenArticuloRepository.deleteByArticuloId(id);
         articuloRepository.deleteById(id);
         return true;
     }
