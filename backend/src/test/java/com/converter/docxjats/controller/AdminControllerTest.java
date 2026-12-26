@@ -54,6 +54,22 @@ public class AdminControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"activo\": false}"))
                 .andExpect(status().isBadRequest());
+
+        // Regla de administrador único: no se puede promover a otro usuario a ROLE_ADMIN -> 400
+        mockMvc.perform(patch("/api/admin/usuarios/1/rol")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"rol\": \"ROLE_ADMIN\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    public void testDeactivatingUserInvalidatesActiveSessions() {
+        String token = authTokenManager.createSessionToken(99L, "editor_temp", "Temp", "ROLE_EDITOR");
+        org.assertj.core.api.Assertions.assertThat(authTokenManager.getSession(token)).isNotNull();
+
+        authTokenManager.invalidateAllUserSessions(99L);
+        org.assertj.core.api.Assertions.assertThat(authTokenManager.getSession(token)).isNull();
     }
 }
 

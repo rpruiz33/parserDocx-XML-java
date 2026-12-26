@@ -52,5 +52,15 @@ public class SecurityHardeningTest {
         ComplianceReportDto report = complianceService.auditCompliance(xxePayload);
         assertThat(report.pmcApto(), is(false));
     }
+
+    @Test
+    public void testHoneypotPathsReturn404() throws Exception {
+        mockMvc.perform(get("/.env"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/wp-admin"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/internal/secret-key"))
+                .andExpect(status().isNotFound());
+    }
 }
 

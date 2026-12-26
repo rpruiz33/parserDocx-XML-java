@@ -95,7 +95,7 @@ public class AuthControllerTest {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getToken()).isNotEmpty();
         assertThat(response.getBody().getEmail()).isEqualTo(testEmail);
-        assertThat(response.getBody().getAuthProvider()).isEqualTo("LOCAL");
+        assertThat(response.getBody().getRol()).isEqualTo("ROLE_EDITOR");
     }
 
     @Test
