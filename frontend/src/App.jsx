@@ -1090,7 +1090,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="credit">UNLa · spring boot · apache poi · react — conversor docx→jats</footer>
+      <footer className="credit">UNLa · spring boot · apache poi · react — Parser Colectivo</footer>
     </div>
   )
 }

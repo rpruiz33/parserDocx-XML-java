@@ -14,8 +14,8 @@
     <groupId>com.converter</groupId>
     <artifactId>docx-jats-converter</artifactId>
     <version>1.0.0</version>
-    <name>docx-jats-converter</name>
-    <description>Convierte documentos Word (.docx) a XML JATS</description>
+    <name>Parser Colectivo</name>
+    <description>Parser Colectivo: Convierte documentos Word (.docx) a XML JATS</description>
 
     <properties>
         <java.version>17</java.version>

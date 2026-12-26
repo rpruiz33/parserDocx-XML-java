@@ -1,4 +1,4 @@
-# Documentación Técnica del Proyecto: Conversor DOCX → JATS XML (SciELO Publishing Schema)
+# Documentación Técnica del Proyecto: Parser Colectivo — Conversor DOCX → JATS XML (SciELO Publishing Schema)
 
 **Institución:** Universidad Nacional de Lanús (UNLa) — Licenciatura en Sistemas  
 **Marco Académico:** Prácticas Profesionalizantes (PPP)  
@@ -302,9 +302,9 @@ El elemento raíz `<article>` debe tipificar la naturaleza académica del texto 
 
 ---
 
-## 8. Visión Multirevista ("I Love XML-JATS") y Arquitectura de los 4 Bloques
+## 8. Visión Multirevista ("Parser Colectivo") y Arquitectura de los 4 Bloques
 
-Pensando en la evolución de la herramienta hacia un servicio multirevista universal —un **"I Love XML-JATS"** accesible para cualquier publicación científica académica—, se identificó un principio clave: **el archivo Word del autor nunca contiene la totalidad de los metadatos de publicación final**. 
+Pensando en la evolución de la herramienta hacia un servicio multirevista universal —**Parser Colectivo**, accesible para cualquier publicación científica académica—, se identificó un principio clave: **el archivo Word del autor nunca contiene la totalidad de los metadatos de publicación final**. 
 
 La publicación electrónica exige datos institucionales y de catalogación propios del equipo editorial. Para resolver esto de manera desacoplada, el sistema estructura la información editorial en **4 bloques fundamentales**:
 
@@ -364,7 +364,7 @@ La marcación manual o mediante herramientas comerciales propietarias presenta t
 ### 10.2 Hipótesis y Aporte del TFI
 El TFI profundizará en:
 - El diseño de algoritmos heurísticos avanzados para la extracción semántica automatizada de metadatos en lenguas española y portuguesa.
-- La consolidación de una plataforma web libre y autogestionada (modelo *"I Love XML-JATS"*) orientada a editoriales universitarias públicas.
+- La consolidación de una plataforma web libre y autogestionada (**Parser Colectivo**) orientada a editoriales universitarias públicas.
 - La integración directa mediante APIs con plataformas de gestión editorial como **OJS (Open Journal Systems)** y validadores automáticos Schematron.
 
 ---

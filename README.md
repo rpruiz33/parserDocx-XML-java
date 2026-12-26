@@ -1,4 +1,4 @@
-# DOCX → JATS XML
+# Parser Colectivo (DOCX → JATS XML)
 
 Conversor de documentos Word (`.docx`) a XML **JATS** (Journal Article Tag Suite),
 con backend en **Spring Boot** (Apache POI) y frontend en **React** (Vite).
