@@ -1,0 +1,81 @@
+<mxfile host="app.diagrams.net" modified="2026-12-26T21:33:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="context-diagram" name="Diagrama de Contexto (C4 Nivel 1)">
+    <mxGraphModel dx="1420" dy="850" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="ctx-title" value="Diagrama de Contexto del Sistema — Parser Colectivo (DOCX → XML JATS)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=19;fontStyle=1;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="900" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ACTORS (TOP) -->
+        <mxCell id="box-editor" value="&lt;b&gt;Editor / Usuario Editorial&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Persona — ROLE_EDITOR]&lt;/i&gt;&lt;br&gt;&lt;br&gt;Sube manuscritos .docx, edita metadatos &amp;lt;front&amp;gt;, audita conformidad PMC/SciELO y exporta XML/ZIP." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;fontColor=#ffffff;strokeColor=#052e56;fontSize=12;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="150" y="90" width="250" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="box-admin" value="&lt;b&gt;Administrador&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Persona — ROLE_ADMIN]&lt;/i&gt;&lt;br&gt;&lt;br&gt;Administra usuarios, activa/desactiva cuentas, asigna roles y consulta métricas del sistema." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;fontColor=#ffffff;strokeColor=#052e56;fontSize=12;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="960" y="90" width="250" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- SYSTEM IN SCOPE (CENTER) -->
+        <mxCell id="sys-core" value="&lt;b&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Parser Colectivo&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;b&gt;(DOCX → XML JATS)&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Sistema de Software — React + Spring Boot]&lt;/i&gt;&lt;br&gt;&lt;br&gt;• Convierte documentos Word (.docx) a XML JATS mediante Apache POI.&lt;br&gt;• Permite editar metadatos bibliográficos (&amp;lt;front&amp;gt;) y XML en línea.&lt;br&gt;• Valida conformidad con criterios PMC y SciELO.&lt;br&gt;• Exporta XML suelto o paquete ZIP (article.xml + images/).&lt;br&gt;• Gestiona autenticación, roles y almacenamiento de artículos/XML." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0b4884;fontSize=12;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="340" width="460" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- EXTERNAL / INFRASTRUCTURE SYSTEMS -->
+        <mxCell id="ext-ojs" value="&lt;b&gt;Sistemas Externos / OJS&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Sistema Externo]&lt;/i&gt;&lt;br&gt;&lt;br&gt;Consumen artículos en formato XML JATS vía endpoints REST (/jats, /service/jats)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666666;fontSize=12;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="70" y="385" width="240" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext-standards" value="&lt;b&gt;Estándares JATS / PMC / SciELO&lt;/b&gt;&lt;br&gt;&lt;i&gt;[Especificación y Patrones XML]&lt;/i&gt;&lt;br&gt;&lt;br&gt;Reglas de estructura JATS y archivos XML patrón (archivosXMLPatron/) usados para validación." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666666;fontSize=12;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="385" width="260" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext-db" value="&lt;b&gt;Base de Datos Relacional&lt;/b&gt;&lt;br&gt;&lt;i&gt;[MySQL docx_jats_db / Fallback H2]&lt;/i&gt;&lt;br&gt;&lt;br&gt;Persiste usuarios, manuscritos .docx (Base64), documentos XML JATS e imágenes extraídas." style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#333333;fontSize=12;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="530" y="650" width="300" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- RELATIONSHIPS / ARROWS -->
+        <mxCell id="rel-ed-sys" value="Sube .docx, edita &amp;lt;front&amp;gt;,&#xa;valida y descarga XML/ZIP&#xa;[HTTPS / Browser]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#333333;fontSize=11;" edge="1" parent="1" source="box-editor" target="sys-core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-adm-sys" value="Gestiona usuarios, roles&#xa;y consulta resumen&#xa;[HTTPS / Browser]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#333333;fontSize=11;" edge="1" parent="1" source="box-admin" target="sys-core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-ojs-sys" value="Solicita XML JATS&#xa;[HTTP GET/POST&#xa;/jats, /service/jats]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#555555;fontSize=11;" edge="1" parent="1" source="ext-ojs" target="sys-core">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-sys-std" value="Valida estructura y&#xa;consulta patrones XML" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#555555;dashed=1;fontSize=11;" edge="1" parent="1" source="sys-core" target="ext-standards">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-sys-db" value="Lee y persiste usuarios,&#xa;artículos, XML e imágenes&#xa;[JDBC / JPA]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#333333;fontSize=11;" edge="1" parent="1" source="sys-core" target="ext-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- LEGEND -->
+        <mxCell id="legend-box" value="Leyenda" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#cccccc;fontStyle=1;startSize=24;rounded=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="650" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-1" value="Actor / Usuario" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427b;fontColor=#ffffff;strokeColor=#052e56;fontSize=11;" vertex="1" parent="legend-box">
+          <mxGeometry x="15" y="34" width="110" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-2" value="Sistema Principal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168bd;fontColor=#ffffff;strokeColor=#0b4884;fontSize=11;" vertex="1" parent="legend-box">
+          <mxGeometry x="135" y="34" width="110" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-3" value="Sistema Externo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;strokeColor=#666666;fontSize=11;" vertex="1" parent="legend-box">
+          <mxGeometry x="15" y="75" width="110" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-4" value="Base de Datos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;fontColor=#333333;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="legend-box">
+          <mxGeometry x="135" y="75" width="110" height="28" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
