@@ -25,21 +25,27 @@ public class DataSourceFallbackConfig {
 
     private static final Logger log = LoggerFactory.getLogger(DataSourceFallbackConfig.class);
 
-    @Value("${spring.datasource.url:jdbc:mysql://localhost:3306/docx_jats_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8}")
+    @Value("${DB_HOST:${db.host:localhost}}")
+    private String dbHost;
+
+    @Value("${DB_PORT:${db.port:3306}}")
+    private int dbPort;
+
+    @Value("${SPRING_DATASOURCE_URL:${spring.datasource.url:}}")
     private String mysqlUrl;
 
-    @Value("${spring.datasource.username:root}")
+    @Value("${SPRING_DATASOURCE_USERNAME:${spring.datasource.username:}}")
     private String mysqlUser;
 
-    @Value("${spring.datasource.password:root}")
+    @Value("${SPRING_DATASOURCE_PASSWORD:${spring.datasource.password:}}")
     private String mysqlPass;
 
     @Bean
     @Primary
     public DataSource dataSource() {
-        if (isMySqlAvailable("localhost", 3306)) {
+        if (mysqlUrl != null && !mysqlUrl.isBlank() && mysqlUrl.startsWith("jdbc:mysql:") && isMySqlAvailable(dbHost, dbPort)) {
             try {
-                log.info("✓ Servidor MySQL detectado en localhost:3306. Conectando a {}", mysqlUrl);
+                log.info("✓ Servidor MySQL detectado en {}:{}. Conectando a base configurada en .env", dbHost, dbPort);
                 return DataSourceBuilder.create()
                         .url(mysqlUrl)
                         .username(mysqlUser)

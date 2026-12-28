@@ -26,7 +26,9 @@ public class ComplianceValidationServiceTest {
               <front>
                 <journal-meta>
                   <journal-id journal-id-type="nlm-ta">Salud Colect</journal-id>
-                  <journal-title>Salud Colectiva</journal-title>
+                  <journal-title-group>
+                    <journal-title>Salud Colectiva</journal-title>
+                  </journal-title-group>
                   <issn pub-type="epub">1851-8265</issn>
                   <publisher><publisher-name>Universidad Nacional de Lanús</publisher-name></publisher>
                 </journal-meta>
@@ -34,12 +36,14 @@ public class ComplianceValidationServiceTest {
                   <article-id pub-id-type="doi">10.18294/sc.2026.6032</article-id>
                   <title-group>
                     <article-title>Título en Español</article-title>
-                    <trans-title xml:lang="en">Title in English</trans-title>
+                    <trans-title-group xml:lang="en">
+                      <trans-title xml:lang="en">Title in English</trans-title>
+                    </trans-title-group>
                   </title-group>
                   <contrib-group>
                     <contrib contrib-type="author" corresp="yes">
-                      <name><surname>Pérez</surname><given-names>Juan</given-names></name>
                       <contrib-id contrib-id-type="orcid">https://orcid.org/0000-0002-1825-0097</contrib-id>
+                      <name><surname>Pérez</surname><given-names>Juan</given-names></name>
                       <email>autor@unla.edu.ar</email>
                       <xref ref-type="aff" rid="aff1">1</xref>
                     </contrib>
@@ -96,11 +100,13 @@ public class ComplianceValidationServiceTest {
             """;
 
         ComplianceReportDto report = service.auditCompliance(completeXml);
-        assertThat(report.checksPmc().size(), is(120));
-        assertThat(report.checksScielo().size(), is(90));
-        assertThat(report.checksRedalyc().size(), is(90));
-        assertThat(report.pmcApto(), is(true));
-        assertThat(report.scieloApto(), is(true));
+        assertThat(report.checksPmc().size(), is(121));
+        assertThat(report.checksScielo().size(), is(91));
+        assertThat(report.checksRedalyc().size(), is(91));
+        assertThat("PMC failed: " + report.checksPmc().stream().filter(c -> !c.cumplido() && !"WARNING".equalsIgnoreCase(c.severidad())).toList(),
+                report.pmcApto(), is(true));
+        assertThat("SciELO failed: " + report.checksScielo().stream().filter(c -> !c.cumplido() && !"WARNING".equalsIgnoreCase(c.severidad())).toList(),
+                report.scieloApto(), is(true));
         assertThat(report.redalycApto(), is(true));
     }
 
@@ -246,5 +252,37 @@ public class ComplianceValidationServiceTest {
             rep.checksPmc().stream().filter(c -> !c.cumplido()).forEach(c -> System.out.println("  FAIL PMC " + c.codigo() + ": " + c.nombre() + " -> " + c.detalle()));
             rep.checksScielo().stream().filter(c -> !c.cumplido()).forEach(c -> System.out.println("  FAIL SCI " + c.codigo() + ": " + c.nombre() + " -> " + c.detalle()));
         }
+    }
+
+    @Test
+    public void testXsdValidationRejectsInvalidElementAndBlocksExternalDtd() {
+        String invalidXml = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.1 20151215//EN" "https://jats.nlm.nih.gov/publishing/1.1/JATS-journalpublishing1.dtd">
+            <article article-type="research-article" dtd-version="1.1" specific-use="sps-1.9" xml:lang="es">
+              <front>
+                <journal-meta>
+                  <journal-title-group><journal-title>Salud Colectiva</journal-title></journal-title-group>
+                  <issn pub-type="epub">1851-8265</issn>
+                </journal-meta>
+                <article-meta>
+                  <title-group><article-title>Prueba XSD</article-title></title-group>
+                  <pub-date pub-type="epub"><year>2026</year></pub-date>
+                </article-meta>
+              </front>
+              <body>
+                <etiqueta-inventada>No permitida por NISO JATS 1.1</etiqueta-inventada>
+              </body>
+              <back/>
+            </article>
+            """;
+
+        var xsdResult = com.converter.docxjats.service.jats.JatsXsdValidator.validate(invalidXml);
+        assertThat(xsdResult.isValid(), is(false));
+        assertThat(xsdResult.errors().toString(), containsString("etiqueta-inventada"));
+
+        ComplianceReportDto report = service.auditCompliance(invalidXml);
+        assertThat(report.checksPmc().stream().filter(c -> c.codigo().equals("PMC-121")).findFirst().orElseThrow().cumplido(), is(false));
+        assertThat(report.checksScielo().stream().filter(c -> c.codigo().equals("SCI-91")).findFirst().orElseThrow().cumplido(), is(false));
     }
 }

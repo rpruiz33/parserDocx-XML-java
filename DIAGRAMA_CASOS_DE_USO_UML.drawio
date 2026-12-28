@@ -1,0 +1,522 @@
+<mxfile host="app.diagrams.net" modified="2026-12-27T14:27:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="uc-general" name="1. Casos de Uso Generales">
+    <mxGraphModel dx="1560" dy="1020" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1620" pageHeight="1160" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TÍTULO -->
+        <mxCell id="uc-title1" value="Diagrama de Casos de Uso UML — Sistema Parser Colectivo (DOCX → JATS XML)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=19;fontStyle=1;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="300" y="15" width="1020" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- SYSTEM BOUNDARY -->
+        <mxCell id="sys-bound1" value="Sistema: Parser Colectivo (Aplicación Web Autónoma)" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=14;fontStyle=1;fontColor=#800000;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="320" y="65" width="960" height="1040" as="geometry" />
+        </mxCell>
+
+        <!-- ACTORES IZQUIERDA -->
+        <mxCell id="act-usr" value="Usuario" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="130" width="45" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act-ed" value="Editor&#xa;(ROLE_EDITOR)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="470" width="45" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act-adm" value="Administrador&#xa;(ROLE_ADMIN único)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="920" width="45" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Generalización Editor -> Usuario y Admin -> Usuario -->
+        <mxCell id="gen-ed-usr" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;strokeWidth=1.5;" edge="1" parent="1" source="act-ed" target="act-usr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="gen-adm-usr" style="endArrow=block;endFill=0;html=1;edgeStyle=orthogonalEdgeStyle;strokeWidth=1.5;" edge="1" parent="1" source="act-adm" target="act-usr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="45" y="962" />
+              <mxPoint x="45" y="172" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ACTORES DERECHA (EXTERNOS) -->
+        <mxCell id="act-ext" value="Sistemas Externos&#xa;(OJS / SciELO / PMC)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1430" y="640" width="45" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- CASOS DE USO: AUTENTICACIÓN -->
+        <mxCell id="cu-login" value="CU-06: Iniciar sesión" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="430" y="115" width="210" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-reg" value="CU-07: Registrar nueva&#xa;cuenta de Editor" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="430" y="210" width="210" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-orcid" value="Validar ORCID&#xa;(otra revista)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="810" y="210" width="190" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- CASOS DE USO: EDITOR -->
+        <mxCell id="cu-01" value="CU-01: Convertir manuscrito&#xa;DOCX a JATS XML" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="325" width="240" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-valdocx" value="Validar formato .docx&#xa;y guardar en BD" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="310" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-extimg" value="Extraer imágenes&#xa;embebidas" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="390" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-02" value="CU-02: Editar metadatos&#xa;en 4 Bloques (In-Place)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="455" width="240" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-preset" value="Aplicar plantilla editorial&#xa;(Salud Colectiva / Multirevista)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="810" y="465" width="230" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-valdom" value="Validar estructura&#xa;DOM / DTD JATS" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="545" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-03" value="CU-03: Auditar conformidad&#xa;PMC y SciELO" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="585" width="240" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-style" value="Validar en Stylechecker&#xa;externo (PMC / SciELO)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="615" width="210" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-04" value="CU-04: Exportar XML&#xa;o paquete ZIP" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="695" width="240" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-08" value="CU-08: Consultar, cargar&#xa;y eliminar registros propios" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="795" width="240" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-09" value="CU-09: Consultar XML patrón&#xa;por articleId (/jats)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="960" y="715" width="240" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- CASOS DE USO: ADMIN -->
+        <mxCell id="cu-05" value="CU-05: Gestionar usuarios&#xa;y métricas globales" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="925" width="240" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-met" value="Consultar métricas de&#xa;efectividad PMC/SciELO" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="895" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cu-act" value="Activar / desactivar&#xa;cuenta de Editor" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="980" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ASOCIACIONES ACTOR - CASO DE USO -->
+        <mxCell id="as-u-log" style="endArrow=none;html=1;" edge="1" parent="1" source="act-usr" target="cu-login">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-e-reg" style="endArrow=none;html=1;" edge="1" parent="1" source="act-ed" target="cu-reg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-e-cu1" style="endArrow=none;html=1;" edge="1" parent="1" source="act-ed" target="cu-01">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-e-cu2" style="endArrow=none;html=1;" edge="1" parent="1" source="act-ed" target="cu-02">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-e-cu3" style="endArrow=none;html=1;" edge="1" parent="1" source="act-ed" target="cu-03">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-e-cu4" style="endArrow=none;html=1;" edge="1" parent="1" source="act-ed" target="cu-04">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-e-cu8" style="endArrow=none;html=1;" edge="1" parent="1" source="act-ed" target="cu-08">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-a-cu5" style="endArrow=none;html=1;" edge="1" parent="1" source="act-adm" target="cu-05">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-ext-style" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-style" target="act-ext">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="as-ext-cu9" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-09" target="act-ext">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- INCLUDE / EXTEND -->
+        <mxCell id="inc-orcid" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-orcid" target="cu-reg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-valdocx" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-01" target="cu-valdocx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-img" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-extimg" target="cu-01">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-pre" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-preset" target="cu-02">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-dom" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-02" target="cu-valdom">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-style" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-style" target="cu-03">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-met" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-05" target="cu-met">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-act" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-act" target="cu-05">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="uc-informe" name="2. Casos de Uso del Informe (CU-01 a CU-05)">
+    <mxGraphModel dx="1420" dy="880" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1360" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="uc-title2" value="Casos de Uso Principales del Informe PPP (CU-01 a CU-05)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="250" y="15" width="860" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sys-bound2" value="Parser Colectivo — Alcance Funcional Principal" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=14;fontStyle=1;fontColor=#800000;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="300" y="65" width="760" height="740" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act2-ed" value="Editor&#xa;(ROLE_EDITOR)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="290" width="50" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act2-adm" value="Administrador&#xa;(ROLE_ADMIN único)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="650" width="50" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act2-val" value="Stylecheckers Oficiales&#xa;(SciELO / PMC)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="385" width="50" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2-1" value="CU-01: Convertir manuscrito&#xa;DOCX a JATS XML" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="120" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2-2" value="CU-02: Editar metadatos en&#xa;4 Bloques (In-Place)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="245" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2-3" value="CU-03: Auditar conformidad&#xa;PMC y SciELO" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="385" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2-4" value="CU-04: Exportar XML&#xa;o paquete ZIP" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="510" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2-5" value="CU-05: Gestionar usuarios&#xa;y métricas" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="410" y="660" width="250" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2-val" value="Validar estructura DOM&#xa;(JatsValidator)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="790" y="185" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c2-ext" value="Verificación externa en&#xa;Stylechecker web" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="790" y="390" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- ENLACES -->
+        <mxCell id="l2-1" style="endArrow=none;html=1;" edge="1" parent="1" source="act2-ed" target="c2-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-2" style="endArrow=none;html=1;" edge="1" parent="1" source="act2-ed" target="c2-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-3" style="endArrow=none;html=1;" edge="1" parent="1" source="act2-ed" target="c2-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-4" style="endArrow=none;html=1;" edge="1" parent="1" source="act2-ed" target="c2-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-5" style="endArrow=none;html=1;" edge="1" parent="1" source="act2-adm" target="c2-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l2-ext" style="endArrow=none;html=1;" edge="1" parent="1" source="c2-ext" target="act2-val">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="i2-1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="c2-1" target="c2-val">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="i2-2" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="c2-2" target="c2-val">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-3" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="c2-ext" target="c2-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+<diagram id="cu-01-tab" name="CU-01 Conversión DOCX-JATS">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-01-tab-t" value="CU-01: Convertir manuscrito DOCX a JATS XML" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-act" value="Editor (ROLE_EDITOR)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-main" value="CU-01: Convertir manuscrito DOCX a JATS XML" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-01-tab-act" target="cu-01-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-sec" value="Base de Datos (MySQL / H2)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1280" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-esec" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-01-tab-main" target="cu-01-tab-sec"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-inc0" value="Validar formato .docx" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-01-tab-main" target="cu-01-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-inc1" value="Persistir en BD (.xml + articulos)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-einc1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-01-tab-main" target="cu-01-tab-inc1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-ext0" value="Extraer imágenes embebidas" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="245" width="240" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-eext0" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-01-tab-ext0" target="cu-01-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-val0" value="Transforma un manuscrito Word (.docx) en XML JATS conforme a SciELO SPS / NISO Z39.96, extrae imágenes y persiste los artefactos." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-val1" value="Editor (ROLE_EDITOR) | Sec.: Base de Datos (MySQL / H2)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-val2" value="1. Sesión iniciada con rol ROLE_EDITOR y token Bearer válido.&lt;br&gt;2. Archivo con extensión .docx y tamaño &lt;= 25 MB." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-val3" value="1. El Editor selecciona/arrastra un .docx y presiona CONVERTIR Y PREVISUALIZAR.&lt;br&gt;2. Frontend envía POST /api/convert/preview con MultipartFile y Bearer token.&lt;br&gt;3. EditorAccessGuard verifica token y rol ROLE_EDITOR.&lt;br&gt;4. ConversionServiceImpl.validateDocx() valida archivo no vacío y extensión .docx.&lt;br&gt;5. DocxToJatsConverter ejecuta Front/Body/Back parsers, ImageRegistry y conteos.&lt;br&gt;6. ComplianceValidationService audita el XML frente a reglas PMC y SciELO.&lt;br&gt;7. Se persiste en articulos (LONGTEXT), imagenes_articulo y documentos_xml (.xml).&lt;br&gt;8. Retorna ConversionPreviewDto (xml, imageCount, articuloId) y muestra visor." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-val4" value="E1 (401/403): Sin sesión o rol distinto a Editor -&gt; bloquea y solicita acceso.&lt;br&gt;E2 (400): Archivo vacío o sin extensión .docx -&gt; rechaza sin procesar.&lt;br&gt;A1 (BD caída): Registra advertencia en log y devuelve igualmente la vista previa." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-01-tab-val5" value="XML JATS visible en el visor, reporte de calidad cargado y registros persistidos en BD." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-01-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+<diagram id="cu-02-tab" name="CU-02 Edición 4 Bloques">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-02-tab-t" value="CU-02: Editar metadatos en 4 Bloques (In-Place)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-act" value="Editor (ROLE_EDITOR)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-main" value="CU-02: Editar metadatos en 4 Bloques (In-Place)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-02-tab-act" target="cu-02-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-inc0" value="Validar estructura DOM/DTD (JatsValidator)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-02-tab-main" target="cu-02-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-ext0" value="Aplicar plantilla (Salud Colectiva / Multirevista)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="240" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-eext0" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-02-tab-ext0" target="cu-02-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-ext1" value="Edición directa XML crudo" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="245" width="240" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-eext1" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-02-tab-ext1" target="cu-02-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-val0" value="Permite modificar metadatos del &lt;front&gt; (4 Bloques y autores) directamente sobre el XML en memoria sin reprocesar el .docx." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-val1" value="Editor (ROLE_EDITOR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-val2" value="1. Usuario autenticado como ROLE_EDITOR.&lt;br&gt;2. Existe un XML JATS cargado en el espacio de trabajo." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-val3" value="1. El Editor presiona HABILITAR MODO EDICIÓN en FrontEditorSection.&lt;br&gt;2. (Opcional) Selecciona plantilla Salud Colectiva o Multirevista (campos limpios).&lt;br&gt;3. Edita Tipo de artículo, Estándares, Revista/DOI, Fechas/Licencias CC y Autores.&lt;br&gt;4. Presiona APLICAR CAMBIOS AL XML.&lt;br&gt;5. Frontend ejecuta validateFrontMetadata() (DOI, ISSN, ORCID, fechas, obligatorios).&lt;br&gt;6. Envía POST /api/convert/apply-front con { xml, front }.&lt;br&gt;7. JatsFrontEditor actualiza el DOM de forma segura (anti-XXE) y JatsValidator valida.&lt;br&gt;8. Retorna FrontEditResult, actualiza el visor XML y re-ejecuta auditoría (CU-03)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-val4" value="A1 (Error en cliente): validateFrontMetadata() marca campos en rojo y frena envío.&lt;br&gt;A2 (Editor Directo): Edita XML crudo en XmlViewerSection y sincroniza con DOMParser." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-02-tab-val5" value="Árbol DOM XML actualizado, validado y re-auditado automáticamente." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-02-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+<diagram id="cu-03-tab" name="CU-03 Auditoría PMC-SciELO">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-03-tab-t" value="CU-03: Auditar conformidad PMC y SciELO" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-act" value="Editor (ROLE_EDITOR)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-main" value="CU-03: Auditar conformidad PMC y SciELO" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-03-tab-act" target="cu-03-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-sec" value="Stylecheckers (PMC / SciELO)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1280" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-esec" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-03-tab-main" target="cu-03-tab-sec"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-inc0" value="Parseo seguro XML (SecureXmlParserFactory)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-03-tab-main" target="cu-03-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-ext0" value="Verificar en Stylechecker externo web" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="240" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-eext0" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-03-tab-ext0" target="cu-03-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-val0" value="Evalúa el XML JATS frente a reglas de PubMed Central (PMC) y SciELO (SPS 1.9/1.10), calculando efectividad y errores/warnings." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-val1" value="Editor (ROLE_EDITOR) | Sec.: Stylecheckers (PMC / SciELO)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-val2" value="Existe un documento XML JATS cargado en el visor." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-val3" value="1. Tras convertir, editar o presionar Re-auditar, envía POST /api/compliance { xml }.&lt;br&gt;2. ComplianceValidationServiceImpl parsea el XML con SecureXmlParserFactory.&lt;br&gt;3. Evalúa checklists PMC (checksPmc) y SciELO SPS (checksScielo).&lt;br&gt;4. Retorna ComplianceReportDto con pmcApto, scieloApto y detalle de CheckItem.&lt;br&gt;5. QualityCenter renderiza el anillo global %, barras de progreso y checklists.&lt;br&gt;6. (Opcional) Copia XML o abre Stylecheckers externos oficiales." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-val4" value="E1 (XML inválido/vacío): Devuelve HTTP 400 si falta xml, o pmcApto/scieloApto = false." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-03-tab-val5" value="Se muestra el porcentaje de efectividad y el detalle de reglas cumplidas y pendientes." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-03-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+<diagram id="cu-04-tab" name="CU-04 Exportar XML-ZIP">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-04-tab-t" value="CU-04: Exportar XML o paquete ZIP" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-act" value="Editor (ROLE_EDITOR)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-main" value="CU-04: Exportar XML o paquete ZIP" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-04-tab-act" target="cu-04-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-inc0" value="Sanitizar nombre de archivo" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-04-tab-main" target="cu-04-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-ext0" value="Empaquetar article.xml + images/ (.zip)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="240" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-eext0" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-04-tab-ext0" target="cu-04-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-val0" value="Descarga el XML JATS generado/editado o el paquete ZIP normado con article.xml y las imágenes extraídas (autónomo, aparte de OJS)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-val1" value="Editor (ROLE_EDITOR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-val2" value="1. Usuario autenticado como ROLE_EDITOR.&lt;br&gt;2. Existe XML generado o archivo .docx seleccionado." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-val3" value="1. El Editor presiona DESCARGAR XML (.XML), XML EDITADO o solicita paquete ZIP.&lt;br&gt;2. Para XML editado, envía POST /api/convert/export-xml con { xml, filename }.&lt;br&gt;3. FrontEditServiceImpl sanitiza el nombre y devuelve bytes UTF-8.&lt;br&gt;4. Para ZIP, ConversionServiceImpl.createZipPackage() arma article.xml + images/.&lt;br&gt;5. El navegador descarga el archivo resultante y muestra confirmación." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-val4" value="E1 (401/403): Sin rol ROLE_EDITOR se deniega la descarga." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-04-tab-val5" value="Archivo .xml o .zip descargado localmente por el Editor." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-04-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+<diagram id="cu-05-tab" name="CU-05 Gestión Admin">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-05-tab-t" value="CU-05: Gestionar usuarios y métricas" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-act" value="Administrador (ROLE_ADMIN único)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-main" value="CU-05: Gestionar usuarios y métricas" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-05-tab-act" target="cu-05-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-sec" value="Base de Datos (MySQL / H2)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1280" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-esec" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-05-tab-main" target="cu-05-tab-sec"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-inc0" value="Consultar métricas globales PMC/SciELO" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-05-tab-main" target="cu-05-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-ext0" value="Activar / desactivar cuenta Editor" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="240" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-eext0" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-05-tab-ext0" target="cu-05-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-val0" value="Permite al administrador único supervisar métricas globales de efectividad y activar/desactivar cuentas de editores." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-val1" value="Administrador (ROLE_ADMIN único) | Sec.: Base de Datos (MySQL / H2)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-val2" value="Sesión iniciada con el usuario único ROLE_ADMIN." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-val3" value="1. El Administrador ingresa y visualiza automáticamente el AdminPanel.&lt;br&gt;2. Frontend consulta GET /api/admin/usuarios y GET /api/admin/resumen.&lt;br&gt;3. AdminController calcula total XMLs, promedio PMC/SciELO y usuarios activos.&lt;br&gt;4. Muestra KPIs, gráficos de barras y tabla de usuarios (con rol fijo).&lt;br&gt;5. Al pulsar Activar/Desactivar (PATCH /api/admin/usuarios/{id}/activo),&lt;br&gt;   si desactiva la cuenta, invoca invalidateAllUserSessions(id)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-val4" value="E1 (Auto-desactivación): HTTP 400 si intenta desactivar su propia cuenta.&lt;br&gt;E2 (Segundo Admin): PATCH /rol con ROLE_ADMIN retorna HTTP 400 (admin único).&lt;br&gt;E3 (Acceso Editor): EditorAccessGuard.checkAdmin() retorna HTTP 403." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-05-tab-val5" value="Métricas actualizadas y sesiones del usuario desactivado cerradas inmediatamente." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-05-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+<diagram id="cu-06-tab" name="CU-06 Iniciar Sesión">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-06-tab-t" value="CU-06: Iniciar sesión" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-act" value="Usuario (Editor / Admin)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-main" value="CU-06: Iniciar sesión" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-06-tab-act" target="cu-06-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-sec" value="Base de Datos (usuarios)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1280" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-esec" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-06-tab-main" target="cu-06-tab-sec"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-inc0" value="Verificar Rate Limit (15 req/min)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-06-tab-main" target="cu-06-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-inc1" value="Validar hash SHA-256" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-einc1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-06-tab-main" target="cu-06-tab-inc1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-val0" value="Autentica al usuario mediante credenciales locales y emite un token Bearer con vigencia de 8 horas." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-val1" value="Usuario (Editor / Admin) | Sec.: Base de Datos (usuarios)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-val2" value="Usuario registrado en tabla usuarios y sin superar el límite de 15 intentos/min." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-val3" value="1. El usuario abre el modal de acceso e ingresa username/email y password.&lt;br&gt;2. Envía POST /api/auth/login.&lt;br&gt;3. SecurityHardeningFilter valida Rate Limit e inyecta Cache-Control: no-store.&lt;br&gt;4. AuthServiceImpl verifica contraseña (SHA-256 + sal) antes de estado activo.&lt;br&gt;5. AuthTokenManager crea token aleatorio de 32 bytes (TTL 8 h) y retorna AuthResponse." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-val4" value="E1 (Credenciales erróneas): HTTP 400 'Credenciales incorrectas'.&lt;br&gt;E2 (Cuenta inactiva): HTTP 403 tras validar contraseña correcta.&lt;br&gt;E3 (Rate Limit): HTTP 429 + log [SECURITY-ALERT]." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-06-tab-val5" value="Token y perfil guardados en cliente; vistas habilitadas según rol." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-06-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+<diagram id="cu-07-tab" name="CU-07 Registrar Editor">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-07-tab-t" value="CU-07: Registrar nueva cuenta de Editor" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-act" value="Editor (nuevo usuario)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-main" value="CU-07: Registrar nueva cuenta de Editor" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-07-tab-act" target="cu-07-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-sec" value="Base de Datos (usuarios)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1280" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-esec" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-07-tab-main" target="cu-07-tab-sec"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-inc0" value="Validar email, clave y DOI" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-07-tab-main" target="cu-07-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-inc1" value="Asignar rol fijo ROLE_EDITOR" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-einc1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-07-tab-main" target="cu-07-tab-inc1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-ext0" value="Validar y normalizar ORCID (otra revista)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="245" width="240" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-eext0" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-07-tab-ext0" target="cu-07-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-val0" value="Crea una nueva cuenta de usuario con rol fijo ROLE_EDITOR, sin posibilidad de escalar a Administrador." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-val1" value="Editor (nuevo usuario) | Sec.: Base de Datos (usuarios)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-val2" value="Correo no registrado; contraseña &gt;= 6 caracteres; DOI con formato válido." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-val3" value="1. El usuario elige Registrarse y completa email, password, confirmPassword y DOI.&lt;br&gt;2. Si marca 'Pertenezco a otra revista', ingresa obligatoriamente su ORCID.&lt;br&gt;3. Envía POST /api/auth/register.&lt;br&gt;4. AuthServiceImpl valida campos, normaliza ORCID y verifica unicidad sin revelar emails.&lt;br&gt;5. Guarda usuario con rol ROLE_EDITOR y retorna token Bearer." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-val4" value="E1 (Email existente): HTTP 400 con mensaje genérico (anti-enumeración).&lt;br&gt;E2 (ORCID faltante/inválido en otra revista): HTTP 400 solicitando 16 dígitos." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-07-tab-val5" value="Nuevo Editor persistido en BD y autenticado automáticamente." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-07-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+<diagram id="cu-08-tab" name="CU-08 Registros en BD">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-08-tab-t" value="CU-08: Consultar, cargar y eliminar registros propios" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-act" value="Editor (ROLE_EDITOR) / Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-main" value="CU-08: Consultar, cargar y eliminar registros propios" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-08-tab-act" target="cu-08-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-sec" value="Base de Datos (documentos_xml / articulos)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1280" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-esec" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-08-tab-main" target="cu-08-tab-sec"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-inc0" value="Verificar propiedad (Anti-IDOR)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-08-tab-main" target="cu-08-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-ext0" value="Confirmar eliminación (window.confirm)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="240" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-eext0" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-08-tab-ext0" target="cu-08-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-val0" value="Lista documentos_xml y articulos (filtrados por usuario para Editor), permite recargar un XML al visor, descargar o eliminar." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-val1" value="Editor (ROLE_EDITOR) / Admin | Sec.: Base de Datos (documentos_xml / articulos)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-val2" value="Sesión autenticada válida (ROLE_EDITOR o ROLE_ADMIN)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-val3" value="1. Al iniciar sesión, consulta GET /api/documentos y GET /api/articulos.&lt;br&gt;2. El backend filtra por usuarioCreador/usuarioSubida para ROLE_EDITOR.&lt;br&gt;3. El Editor puede Cargar un XML en el visor (GET /api/documentos/{id}),&lt;br&gt;   Descargar (.xml o .docx) o Eliminar (DELETE) previa confirmación visual.&lt;br&gt;4. En cada operación por ID, el controlador verifica tieneAcceso(session, recurso)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-val4" value="E1 (Intento IDOR): Si un Editor pide/borra un ID ajeno, responde HTTP 403 Forbidden." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-08-tab-val5" value="XML recargado en editor/visor, archivo descargado o registro eliminado." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-08-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+<diagram id="cu-09-tab" name="CU-09 Consulta Patrón">
+<mxGraphModel dx="1480" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+<root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="cu-09-tab-t" value="CU-09: Consultar XML patrón por articleId (/jats)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" vertex="1" parent="1"><mxGeometry x="190" y="15" width="1100" height="35" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-sys" value="Sistema: Parser Colectivo" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" vertex="1" parent="1"><mxGeometry x="280" y="65" width="900" height="295" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-act" value="Sistemas Externos (OJS / SciELO / PMC)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-main" value="CU-09: Consultar XML patrón por articleId (/jats)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="340" y="170" width="270" height="80" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-eact" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-09-tab-act" target="cu-09-tab-main"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-sec" value="Repositorio archivosXMLPatron/" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1280" y="165" width="45" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-esec" style="endArrow=none;html=1;" edge="1" parent="1" source="cu-09-tab-main" target="cu-09-tab-sec"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-inc0" value="Normalizar financiamiento" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-einc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-09-tab-main" target="cu-09-tab-inc0"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-inc1" value="Validar DOM (JatsValidator)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="780" y="170" width="230" height="55" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-einc1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="1" source="cu-09-tab-main" target="cu-09-tab-inc1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-spec" value="Ficha de Especificación del Caso de Uso (Ing. de Software I — UNLa)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" vertex="1" parent="1"><mxGeometry x="80" y="390" width="1320" height="470" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-lbl0" value="&lt;b&gt;Descripción&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="10" y="32" width="240" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-val0" value="Expone endpoints REST para recuperar artículos patrón certificados según su identificador numérico." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="250" y="32" width="1060" height="46" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-lbl1" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="10" y="78" width="240" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-val1" value="Sistemas Externos (OJS / SciELO / PMC) | Sec.: Repositorio archivosXMLPatron/" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="250" y="78" width="1060" height="36" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-lbl2" value="&lt;b&gt;Precondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="10" y="114" width="240" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-val2" value="Existe un archivo XML patrón coincidente en archivosXMLPatron/." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="250" y="114" width="1060" height="54" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-lbl3" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="10" y="168" width="240" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-val3" value="1. El sistema externo realiza GET /jats/{articleId} o POST /jats { articleId }.&lt;br&gt;2. JatsPatternServiceImpl escanea dinámicamente archivosXMLPatron/.&lt;br&gt;3. Normaliza lógica de financiamiento (supported-by vs award-group).&lt;br&gt;4. JatsValidator valida la estructura DOM y retorna HTTP 200 con el XML adjunto." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="250" y="168" width="1060" height="165" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-lbl4" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="10" y="333" width="240" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-val4" value="E1 (ID inexistente): Retorna HTTP 404 Not Found o 400 Bad Request." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="250" y="333" width="1060" height="85" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-lbl5" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="10" y="418" width="240" height="44" as="geometry"/></mxCell>
+<mxCell id="cu-09-tab-val5" value="XML patrón normalizado y validado entregado al consumidor externo." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" vertex="1" parent="cu-09-tab-spec"><mxGeometry x="250" y="418" width="1060" height="44" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram>
+</mxfile>
+

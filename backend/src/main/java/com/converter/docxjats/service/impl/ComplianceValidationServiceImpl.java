@@ -4,6 +4,8 @@ import com.converter.docxjats.dto.ComplianceReportDto;
 import com.converter.docxjats.dto.ComplianceReportDto.CheckItem;
 import com.converter.docxjats.security.SecureXmlParserFactory;
 import com.converter.docxjats.service.interfaces.IComplianceValidationService;
+import com.converter.docxjats.service.jats.JatsValidator;
+import com.converter.docxjats.service.jats.JatsXsdValidator;
 import org.springframework.stereotype.Service;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -62,6 +64,13 @@ public class ComplianceValidationServiceImpl implements IComplianceValidationSer
 
         List<CheckItem> pmcChecks = auditPmcExhaustive(doc, xmlContent);
         List<CheckItem> scieloChecks = auditScieloExhaustive(doc, xmlContent);
+
+        JatsValidator.ValidationResult xsdResult = JatsXsdValidator.validate(xmlContent);
+        String xsdDetail = xsdResult.isValid()
+                ? "El documento cumple íntegramente con el esquema XSD oficial NISO JATS 1.1 (JATS-journalpublishing1.xsd)."
+                : "Errores de esquema XSD NISO JATS 1.1: " + String.join(" | ", xsdResult.errors());
+        pmcChecks.add(new CheckItem("PMC-121", "Esquema XSD Oficial NISO JATS 1.1", xsdResult.isValid(), xsdDetail));
+        scieloChecks.add(new CheckItem("SCI-91", "Conformidad XSD NISO JATS 1.1 (Base SPS)", xsdResult.isValid(), xsdDetail));
 
         boolean pmcApto = pmcChecks.stream()
                 .filter(c -> !"WARNING".equalsIgnoreCase(c.severidad()))

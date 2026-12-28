@@ -1,0 +1,601 @@
+<mxfile host="app.diagrams.net" modified="2026-12-27T14:15:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="act-conversion" name="1. Conversión DOCX a JATS XML">
+    <mxGraphModel dx="1580" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="1280" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TÍTULO -->
+        <mxCell id="t1" value="Diagrama de Actividades UML — Conversión de Manuscrito DOCX a XML JATS (Parser Colectivo)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="230" y="15" width="1100" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- SWIMLANES (PARTICIONES) -->
+        <mxCell id="pool1" value="Flujo Principal: Conversión y Persistencia" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=1;startSize=28;horizontalStack=1;html=1;fontStyle=1;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1480" height="1160" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 1: EDITOR -->
+        <mxCell id="lane1-ed" value="Editor / Autor (ROLE_EDITOR)" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="pool1">
+          <mxGeometry x="0" y="28" width="420" height="1132" as="geometry" />
+        </mxCell>
+
+        <!-- Nodo Inicial -->
+        <mxCell id="a1-start" value="" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="lane1-ed">
+          <mxGeometry x="195" y="40" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-sel" value="Seleccionar archivo .docx&#xa;y solicitar conversión" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;spacing=6;" vertex="1" parent="lane1-ed">
+          <mxGeometry x="105" y="105" width="210" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-err-msg" value="Visualizar mensaje de error&#xa;(permisos o formato inválido)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;spacing=6;" vertex="1" parent="lane1-ed">
+          <mxGeometry x="105" y="340" width="210" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-end-err" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="lane1-ed">
+          <mxGeometry x="195" y="435" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-view" value="Visualizar XML JATS generado,&#xa;conteo de imágenes y reporte" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;spacing=6;" vertex="1" parent="lane1-ed">
+          <mxGeometry x="105" y="965" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-end-ok" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="lane1-ed">
+          <mxGeometry x="200" y="1065" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 2: BACKEND -->
+        <mxCell id="lane1-be" value="Sistema Backend (Spring Boot + Apache POI)" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="pool1">
+          <mxGeometry x="420" y="28" width="660" height="1132" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-auth" value="Verificar token Bearer y&#xa;rol ROLE_EDITOR" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane1-be">
+          <mxGeometry x="225" y="105" width="210" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d1-auth" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="lane1-be">
+          <mxGeometry x="305" y="195" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-valdoc" value="Validar archivo no vacío&#xa;y extensión .docx" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane1-be">
+          <mxGeometry x="225" y="275" width="210" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d1-doc" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="lane1-be">
+          <mxGeometry x="305" y="355" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Fork Bar -->
+        <mxCell id="fork1" value="" style="shape=line;html=1;strokeWidth=5;strokeColor=#000000;" vertex="1" parent="lane1-be">
+          <mxGeometry x="100" y="450" width="460" height="10" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-pfront" value="Parsear &lt;front&gt; con Cursor&#xa;(DocxFrontParser + Builder)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane1-be">
+          <mxGeometry x="20" y="495" width="190" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-pbody" value="Parsear &lt;body&gt; y extraer imágenes&#xa;(DocxBodyParser + ImageRegistry)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane1-be">
+          <mxGeometry x="235" y="495" width="200" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-pback" value="Parsear &lt;back&gt; y referencias&#xa;(DocxBackParser + inReferences)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane1-be">
+          <mxGeometry x="455" y="495" width="190" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Join Bar -->
+        <mxCell id="join1" value="" style="shape=line;html=1;strokeWidth=5;strokeColor=#000000;" vertex="1" parent="lane1-be">
+          <mxGeometry x="100" y="590" width="460" height="10" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-ens" value="Ensamblar XML JATS e inyectar conteos&#xa;(fig-count, table-count, ref-count)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane1-be">
+          <mxGeometry x="195" y="635" width="270" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-audit" value="Auditar conformidad PMC y SciELO&#xa;(ComplianceValidationService)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane1-be">
+          <mxGeometry x="195" y="730" width="270" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-resp" value="Retornar JSON ConversionPreviewDto&#xa;(xml, imageCount, articuloId)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane1-be">
+          <mxGeometry x="195" y="965" width="270" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 3: BASE DE DATOS -->
+        <mxCell id="lane1-db" value="Base de Datos (MySQL / H2 Fallback)" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=12;" vertex="1" parent="pool1">
+          <mxGeometry x="1080" y="28" width="400" height="1132" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-save-art" value="Guardar manuscrito .docx&#xa;(Base64 + texto en tabla articulos)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#d6b656;fontSize=12;spacing=6;" vertex="1" parent="lane1-db">
+          <mxGeometry x="80" y="730" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-save-img" value="Guardar imágenes extraídas&#xa;(tabla imagenes_articulo)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#d6b656;fontSize=12;spacing=6;" vertex="1" parent="lane1-db">
+          <mxGeometry x="80" y="820" width="240" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a1-save-xml" value="Guardar XML normalizado (.xml)&#xa;y estado esValido (documentos_xml)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#d6b656;fontSize=12;spacing=6;" vertex="1" parent="lane1-db">
+          <mxGeometry x="80" y="905" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- TRANSICIONES -->
+        <mxCell id="e1-1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-start" target="a1-sel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-sel" target="a1-auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-auth" target="d1-auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-4" value="[autorizado]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="pool1" source="d1-auth" target="a1-valdoc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-5" value="[no autorizado]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="pool1" source="d1-auth" target="a1-err-msg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="248" />
+              <mxPoint x="460" y="330" />
+              <mxPoint x="210" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1-6" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-valdoc" target="d1-doc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-7" value="[inválido]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="pool1" source="d1-doc" target="a1-err-msg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-8" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-err-msg" target="a1-end-err">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-9" value="[válido]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="pool1" source="d1-doc" target="fork1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-f1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="fork1" target="a1-pfront">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-f2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="fork1" target="a1-pbody">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-f3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="fork1" target="a1-pback">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-j1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-pfront" target="join1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-j2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-pbody" target="join1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-j3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-pback" target="join1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-10" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="join1" target="a1-ens">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-11" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-ens" target="a1-audit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-12" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-audit" target="a1-save-art">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-13" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-save-art" target="a1-save-img">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-14" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-save-img" target="a1-save-xml">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-15" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-save-xml" target="a1-resp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1280" y="1023" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1-16" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-resp" target="a1-view">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1-17" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool1" source="a1-view" target="a1-end-ok">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="act-edicion" name="2. Edición In-Place y Auditoría">
+    <mxGraphModel dx="1580" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="1180" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="t2" value="Diagrama de Actividades UML — Edición In-Place (4 Bloques) y Auditoría de Conformidad" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="230" y="15" width="1100" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pool2" value="Edición de Metadatos &lt;front&gt;, Auditoría y Exportación" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=1;startSize=28;horizontalStack=1;html=1;fontStyle=1;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1480" height="1060" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 1: EDITOR -->
+        <mxCell id="lane2-ed" value="Editor (ROLE_EDITOR)" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="pool2">
+          <mxGeometry x="0" y="28" width="440" height="1032" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-start" value="" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="lane2-ed">
+          <mxGeometry x="205" y="40" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-hab" value="Habilitar modo edición sobre&#xa;el XML cargado" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;spacing=6;" vertex="1" parent="lane2-ed">
+          <mxGeometry x="110" y="100" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-preset" value="Elegir plantilla (Salud Colectiva&#xa;o Multirevista) y editar 4 Bloques" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;spacing=6;" vertex="1" parent="lane2-ed">
+          <mxGeometry x="110" y="190" width="220" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-fix" value="Corregir campos marcados&#xa;(DOI, ISSN, ORCID, fechas)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;spacing=6;" vertex="1" parent="lane2-ed">
+          <mxGeometry x="110" y="370" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-choose" value="Seleccionar acción de salida" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;spacing=6;" vertex="1" parent="lane2-ed">
+          <mxGeometry x="110" y="790" width="220" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d2-out" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="lane2-ed">
+          <mxGeometry x="195" y="870" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-end" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="lane2-ed">
+          <mxGeometry x="205" y="965" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 2: FRONTEND -->
+        <mxCell id="lane2-fe" value="Frontend (React — FrontEditorSection)" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=12;" vertex="1" parent="pool2">
+          <mxGeometry x="440" y="28" width="460" height="1032" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-valfe" value="Validar metadatos en cliente&#xa;(validateFrontMetadata)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;spacing=6;" vertex="1" parent="lane2-fe">
+          <mxGeometry x="120" y="192" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d2-fe" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="lane2-fe">
+          <mxGeometry x="205" y="285" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-send" value="Enviar POST /api/convert/apply-front&#xa;(xml + FrontFields)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;spacing=6;" vertex="1" parent="lane2-fe">
+          <mxGeometry x="110" y="385" width="240" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-showrep" value="Actualizar Visor XML y renderizar&#xa;anillo de efectividad (PMC / SciELO)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;spacing=6;" vertex="1" parent="lane2-fe">
+          <mxGeometry x="105" y="785" width="250" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 3: BACKEND -->
+        <mxCell id="lane2-be" value="Backend (JatsFrontEditor + ComplianceService)" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="pool2">
+          <mxGeometry x="900" y="28" width="580" height="1032" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-dom" value="Actualizar nodos XML en DOM seguro&#xa;(SecureXmlParserFactory + JatsFrontEditor)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane2-be">
+          <mxGeometry x="155" y="385" width="270" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-jval" value="Validar estructura DTD/DOM&#xa;(JatsValidator)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane2-be">
+          <mxGeometry x="175" y="470" width="230" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fork2" value="" style="shape=line;html=1;strokeWidth=5;strokeColor=#000000;" vertex="1" parent="lane2-be">
+          <mxGeometry x="90" y="555" width="400" height="10" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-pmc" value="Evaluar checklist&#xa;PubMed Central (PMC)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane2-be">
+          <mxGeometry x="60" y="595" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-sci" value="Evaluar checklist&#xa;SciELO (SPS 1.9 / 1.10)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane2-be">
+          <mxGeometry x="320" y="595" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="join2" value="" style="shape=line;html=1;strokeWidth=5;strokeColor=#000000;" vertex="1" parent="lane2-be">
+          <mxGeometry x="90" y="685" width="400" height="10" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-exp" value="Generar descarga (.xml o .zip)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;spacing=6;" vertex="1" parent="lane2-be">
+          <mxGeometry x="60" y="865" width="210" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a2-savedb" value="Persistir nueva versión en&#xa;tabla documentos_xml" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;spacing=6;" vertex="1" parent="lane2-be">
+          <mxGeometry x="320" y="865" width="210" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- TRANSICIONES -->
+        <mxCell id="e2-1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-start" target="a2-hab">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-hab" target="a2-preset">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-preset" target="a2-valfe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-valfe" target="d2-fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-5" value="[con errores]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="pool2" source="d2-fe" target="a2-fix">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-6" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="pool2" source="a2-fix" target="a2-preset">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="425" />
+              <mxPoint x="70" y="248" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-7" value="[válido]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="pool2" source="d2-fe" target="a2-send">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-8" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-send" target="a2-dom">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-9" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-dom" target="a2-jval">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-10" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-jval" target="fork2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-f1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="fork2" target="a2-pmc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-f2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="fork2" target="a2-sci">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-j1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-pmc" target="join2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-j2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-sci" target="join2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-11" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="join2" target="a2-showrep">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1190" y="750" />
+              <mxPoint x="670" y="750" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-12" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-showrep" target="a2-choose">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-13" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-choose" target="d2-out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-14" value="[exportar]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="pool2" source="d2-out" target="a2-exp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2-15" value="[guardar en BD]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.25;entryX=0.5;entryY=0;" edge="1" parent="pool2" source="d2-out" target="a2-savedb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="920" y="910" />
+              <mxPoint x="920" y="860" />
+              <mxPoint x="1325" y="860" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-16" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-exp" target="a2-end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="1008" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2-17" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool2" source="a2-savedb" target="a2-end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1325" y="1008" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="act-auth-rbac" name="3. Autenticación y RBAC">
+    <mxGraphModel dx="1580" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="t3" value="Diagrama de Actividades UML — Registro, Inicio de Sesión y Control de Acceso (RBAC)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="230" y="15" width="1100" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="pool3" value="Seguridad, Autenticación y Administración Única" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=1;startSize=28;horizontalStack=1;html=1;fontStyle=1;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="65" width="1480" height="980" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 1: USUARIO -->
+        <mxCell id="lane3-usr" value="Usuario (Editor / Admin Único)" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="pool3">
+          <mxGeometry x="0" y="28" width="420" height="952" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-start" value="" style="ellipse;html=1;shape=startState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="lane3-usr">
+          <mxGeometry x="195" y="40" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-open" value="Abrir modal de acceso" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="lane3-usr">
+          <mxGeometry x="120" y="100" width="180" height="45" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d3-mode" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="lane3-usr">
+          <mxGeometry x="185" y="175" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-reg" value="Completar email, clave, DOI&#xa;y opción otraRevista" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="lane3-usr">
+          <mxGeometry x="25" y="260" width="190" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-log" value="Ingresar usuario/email&#xa;y contraseña" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="lane3-usr">
+          <mxGeometry x="235" y="260" width="165" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-edui" value="Acceder a Conversión, Edición&#xa;y Documentos propios" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="lane3-usr">
+          <mxGeometry x="105" y="690" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-admui" value="Acceder a Dashboard Métricas&#xa;y Gestión de Usuarios" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="lane3-usr">
+          <mxGeometry x="105" y="795" width="220" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-end" value="" style="ellipse;html=1;shape=endState;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="lane3-usr">
+          <mxGeometry x="200" y="895" width="30" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 2: SEGURIDAD Y AUTENTICACIÓN -->
+        <mxCell id="lane3-sec" value="SecurityHardeningFilter &amp; AuthServiceImpl" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=12;" vertex="1" parent="pool3">
+          <mxGeometry x="420" y="28" width="560" height="952" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-rl" value="Verificar Rate Limit (15 req/min)&#xa;y cabeceras OWASP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="lane3-sec">
+          <mxGeometry x="165" y="100" width="230" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d3-orcid" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="lane3-sec">
+          <mxGeometry x="95" y="262" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-val-orcid" value="Validar DOI y ORCID&#xa;normalizado" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="lane3-sec">
+          <mxGeometry x="30" y="360" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-creared" value="Crear usuario con rol fijo&#xa;ROLE_EDITOR (hash SHA-256)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="lane3-sec">
+          <mxGeometry x="25" y="450" width="190" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-verpwd" value="Verificar passwordHash (SHA-256)&#xa;antes de comprobar estado activo" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="lane3-sec">
+          <mxGeometry x="290" y="260" width="230" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-tok" value="Emitir token Bearer&#xa;(TTL 8 horas en AuthTokenManager)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="lane3-sec">
+          <mxGeometry x="160" y="545" width="240" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d3-rol" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="lane3-sec">
+          <mxGeometry x="255" y="635" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- CARRIL 3: ADMIN / BD -->
+        <mxCell id="lane3-adm" value="AdminController &amp; Base de Datos" style="swimlane;html=1;startSize=28;horizontal=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="pool3">
+          <mxGeometry x="980" y="28" width="500" height="952" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-saveu" value="Persistir nuevo editor&#xa;en tabla usuarios" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="lane3-adm">
+          <mxGeometry x="130" y="450" width="230" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-metrics" value="Calcular métricas globales&#xa;(efectividad PMC / SciELO)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="lane3-adm">
+          <mxGeometry x="130" y="720" width="230" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="a3-toggle" value="Activar/desactivar editor&#xa;(invalidar sesiones si se desactiva)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=35;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="lane3-adm">
+          <mxGeometry x="120" y="810" width="250" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- TRANSICIONES -->
+        <mxCell id="e3-1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-start" target="a3-open">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-open" target="a3-rl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-rl" target="d3-mode">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-4" value="[registro]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="pool3" source="d3-mode" target="a3-reg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-5" value="[login]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="pool3" source="d3-mode" target="a3-log">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-6" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-reg" target="d3-orcid">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="120" y="360" />
+              <mxPoint x="460" y="360" />
+              <mxPoint x="460" y="315" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-7" value="[otraRevista == true]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="pool3" source="d3-orcid" target="a3-val-orcid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-8" value="[false]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="pool3" source="d3-orcid" target="a3-creared">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="665" y="315" />
+              <mxPoint x="665" y="505" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-9" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-val-orcid" target="a3-creared">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-10" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-creared" target="a3-saveu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-11" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-saveu" target="a3-tok">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1225" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-12" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-log" target="a3-verpwd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-13" value="[credenciales válidas]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;" edge="1" parent="pool3" source="a3-verpwd" target="a3-tok">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="825" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-14" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-tok" target="d3-rol">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-15" value="[ROLE_EDITOR]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="pool3" source="d3-rol" target="a3-edui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="688" />
+              <mxPoint x="460" y="745" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-16" value="[ROLE_ADMIN]" style="edgeStyle=orthogonalEdgeStyle;html=1;labelBackgroundColor=#ffffff;fontSize=11;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="pool3" source="d3-rol" target="a3-metrics">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="688" />
+              <mxPoint x="1030" y="775" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-17" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-metrics" target="a3-toggle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-18" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-toggle" target="a3-admui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3-19" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-edui" target="a3-end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="745" />
+              <mxPoint x="70" y="938" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3-20" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="pool3" source="a3-admui" target="a3-end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+

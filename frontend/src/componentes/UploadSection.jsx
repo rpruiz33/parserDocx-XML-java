@@ -12,8 +12,10 @@ export default function UploadSection({
   onOpenLogin,
   loading,
   downloadingByArticleId,
+  downloadingZip,
   handlePreview,
   handleDownload,
+  handleDownloadZip,
 }) {
   return (
     <div className="sheet" data-label="01 · MANUSCRITO">
@@ -91,6 +93,14 @@ export default function UploadSection({
           title={!isEditor ? 'Requiere iniciar sesión como Editor' : ''}
         >
           {downloadingByArticleId ? 'Generando .xml…' : 'DESCARGAR XML JATS (.XML)'}
+        </button>
+        <button
+          className="secondary"
+          onClick={handleDownloadZip}
+          disabled={!file || downloadingZip || !isEditor}
+          title={!isEditor ? 'Requiere iniciar sesión como Editor' : 'Descarga article.xml + carpeta images/ en .zip'}
+        >
+          {downloadingZip ? 'Generando .zip…' : 'DESCARGAR PAQUETE ZIP (.ZIP)'}
         </button>
       </div>
     </div>

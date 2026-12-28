@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net" agent="Antigravity">
+  <diagram id="cu-02-tab" name="CU-02 Edición 4 Bloques">
+    <mxGraphModel dx="605" dy="244" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cu-02-tab-t" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#800000;" value="CU-02: Editar metadatos en 4 Bloques (In-Place)" vertex="1">
+          <mxGeometry height="35" width="1100" x="190" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-sys" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#fafafa;strokeColor=#800000;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#800000;spacingTop=6;" value="Sistema: Parser Colectivo" vertex="1">
+          <mxGeometry height="295" width="900" x="280" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-act" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" value="Editor (ROLE_EDITOR)" vertex="1">
+          <mxGeometry height="85" width="45" x="100" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-main" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" value="CU-02: Editar metadatos en 4 Bloques (In-Place)" vertex="1">
+          <mxGeometry height="80" width="270" x="340" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-eact" edge="1" parent="1" source="cu-02-tab-act" style="endArrow=none;html=1;" target="cu-02-tab-main">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-inc0" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="Validar estructura DOM/DTD (JatsValidator)" vertex="1">
+          <mxGeometry height="55" width="230" x="780" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-einc0" edge="1" parent="1" source="cu-02-tab-main" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" target="cu-02-tab-inc0" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-ext0" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Aplicar plantilla (Salud Colectiva / Multirevista)" vertex="1">
+          <mxGeometry height="55" width="240" x="780" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-eext0" edge="1" parent="1" source="cu-02-tab-ext0" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" target="cu-02-tab-main" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-ext1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="Edición directa XML crudo" vertex="1">
+          <mxGeometry height="55" width="240" x="780" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-eext1" edge="1" parent="1" source="cu-02-tab-ext1" style="endArrow=open;endFill=0;dashed=1;html=1;labelBackgroundColor=#ffffff;fontSize=11;" target="cu-02-tab-main" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-spec" parent="1" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=28;fontSize=13;" value="Ficha de Especificación del Caso de Uso&amp;nbsp;" vertex="1">
+          <mxGeometry height="470" width="1320" x="80" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-lbl0" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="&lt;b&gt;Descripción&lt;/b&gt;" vertex="1">
+          <mxGeometry height="46" width="240" x="10" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-val0" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="Permite modificar metadatos del &lt;front&gt; (4 Bloques y autores) directamente sobre el XML en memoria sin reprocesar el .docx." vertex="1">
+          <mxGeometry height="46" width="1060" x="250" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-lbl1" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="&lt;b&gt;Actor Principal / Sec.&lt;/b&gt;" vertex="1">
+          <mxGeometry height="36" width="240" x="10" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-val1" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="Editor (ROLE_EDITOR)" vertex="1">
+          <mxGeometry height="36" width="1060" x="250" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-lbl2" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="&lt;b&gt;Precondiciones&lt;/b&gt;" vertex="1">
+          <mxGeometry height="54" width="240" x="10" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-val2" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="1. Usuario autenticado como ROLE_EDITOR.&lt;br&gt;2. Existe un XML JATS cargado en el espacio de trabajo." vertex="1">
+          <mxGeometry height="54" width="1060" x="250" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-lbl3" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="&lt;b&gt;Flujo Principal (Normal)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="165" width="240" x="10" y="168" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-val3" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="1. El Editor presiona HABILITAR MODO EDICIÓN en FrontEditorSection.&lt;br&gt;2. (Opcional) Selecciona plantilla Salud Colectiva o Multirevista (campos limpios).&lt;br&gt;3. Edita Tipo de artículo, Estándares, Revista/DOI, Fechas/Licencias CC y Autores.&lt;br&gt;4. Presiona APLICAR CAMBIOS AL XML.&lt;br&gt;5. Frontend ejecuta validateFrontMetadata() (DOI, ISSN, ORCID, fechas, obligatorios).&lt;br&gt;6. Envía POST /api/convert/apply-front con { xml, front }.&lt;br&gt;7. JatsFrontEditor actualiza el DOM de forma segura (anti-XXE) y JatsValidator valida.&lt;br&gt;8. Retorna FrontEditResult, actualiza el visor XML y re-ejecuta auditoría (CU-03)." vertex="1">
+          <mxGeometry height="165" width="1060" x="250" y="168" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-lbl4" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="&lt;b&gt;Flujos Alternativos / Excepciones&lt;/b&gt;" vertex="1">
+          <mxGeometry height="85" width="240" x="10" y="333" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-val4" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="A1 (Error en cliente): validateFrontMetadata() marca campos en rojo y frena envío.&lt;br&gt;A2 (Editor Directo): Edita XML crudo en XmlViewerSection y sincroniza con DOMParser." vertex="1">
+          <mxGeometry height="85" width="1060" x="250" y="333" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-lbl5" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eae6df;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="&lt;b&gt;Postcondiciones&lt;/b&gt;" vertex="1">
+          <mxGeometry height="44" width="240" x="10" y="418" as="geometry" />
+        </mxCell>
+        <mxCell id="cu-02-tab-val5" parent="cu-02-tab-spec" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f9f7f7;strokeColor=#b8b2a6;align=left;verticalAlign=top;spacing=6;fontSize=12;" value="Árbol DOM XML actualizado, validado y re-auditado automáticamente." vertex="1">
+          <mxGeometry height="44" width="1060" x="250" y="418" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

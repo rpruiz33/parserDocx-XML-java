@@ -281,10 +281,14 @@ public class JatsControllerTest {
             <article article-type="research-article" dtd-version="1.1" specific-use="sps-1.9" xml:lang="es">
               <front>
                 <journal-meta>
+                  <journal-id journal-id-type="nlm-ta">Salud Colect</journal-id>
                   <journal-title-group><journal-title>Salud Colectiva</journal-title></journal-title-group>
+                  <issn pub-type="epub">1851-8265</issn>
                 </journal-meta>
                 <article-meta>
+                  <article-id pub-id-type="doi">10.18294/sc.2026.0000</article-id>
                   <title-group><article-title>Título de Prueba</article-title></title-group>
+                  <pub-date pub-type="epub"><year>2026</year></pub-date>
                 </article-meta>
               </front>
               <body><p>Texto</p></body>

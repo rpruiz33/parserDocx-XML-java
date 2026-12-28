@@ -43,6 +43,7 @@ export default function App() {
   const [imageCount, setImageCount] = useState(0)
   const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [downloadingZip, setDownloadingZip] = useState(false)
 
   // Estado del Formulario de Edición del <front> (4 Bloques)
   const [front, setFront] = useState(null)
@@ -720,6 +721,40 @@ export default function App() {
     })
   }
 
+  const handleDownloadZip = async () => {
+    if (!requireEditorAccess() || !file) return
+    setDownloadingZip(true)
+    setStatus(null)
+    try {
+      const form = new FormData()
+      form.append('file', file)
+      const res = await fetch(`${API_BASE}/api/convert/package`, {
+        method: 'POST',
+        headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+        body: form,
+      })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || 'No se pudo generar el paquete ZIP')
+      }
+      const blob = await res.blob()
+      const baseName = stripExtension(file.name)
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.setAttribute('download', `${baseName}-jats.zip`)
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.URL.revokeObjectURL(url)
+      setStatus({ type: 'ok', message: `Paquete ZIP (${baseName}-jats.zip) con article.xml + images/ descargado con éxito.` })
+    } catch (err) {
+      setStatus({ type: 'error', message: err.message })
+    } finally {
+      setDownloadingZip(false)
+    }
+  }
+
   const fetchAdminData = useCallback(async () => {
     if (!authToken || !isAdmin) {
       setAdminUsers([])
@@ -974,8 +1009,10 @@ export default function App() {
             }}
             loading={loading}
             downloadingByArticleId={false}
+            downloadingZip={downloadingZip}
             handlePreview={handlePreview}
             handleDownload={handleDownload}
+            handleDownloadZip={handleDownloadZip}
           />
         )}
 

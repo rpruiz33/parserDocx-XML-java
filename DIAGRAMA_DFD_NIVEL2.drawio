@@ -1,0 +1,227 @@
+<mxfile host="app.diagrams.net" modified="2026-12-26T23:35:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="dfd-nivel-2" name="DFD Nivel 2 - Proceso 2.0 Conversión DOCX a XML JATS">
+    <mxGraphModel dx="1680" dy="1050" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1880" pageHeight="1260" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TITLE -->
+        <mxCell id="dfd2-title" value="Diagrama de Flujo de Datos (DFD) — Nivel 2: Expansión del Proceso 2.0 (Conversión DOCX → XML JATS)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#1a1a1a;" vertex="1" parent="1">
+          <mxGeometry x="340" y="20" width="1200" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- EXTERNAL ENTITY & CONTINUITY PROCESSES -->
+        <mxCell id="ee-editor2" value="&lt;b&gt;Editor / Autor&lt;/b&gt;&lt;br&gt;(ROLE_EDITOR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;strokeWidth=2;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="50" y="130" width="180" height="85" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext-p3" value="&lt;b&gt;Proceso 3.0&lt;/b&gt;&lt;br&gt;Edición de Metadatos (&amp;lt;front&amp;gt;)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;dashed=1;strokeWidth=1.5;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="50" y="880" width="210" height="75" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext-p4" value="&lt;b&gt;Proceso 4.0&lt;/b&gt;&lt;br&gt;Validación PMC / SciELO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;dashed=1;strokeWidth=1.5;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1000" width="210" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- SUBPROCESSES OF 2.0 -->
+        <mxCell id="p21" value="&lt;b&gt;2.1&lt;/b&gt;&lt;hr&gt;&lt;b&gt;Validar Archivo .docx&lt;/b&gt;&lt;br&gt;&lt;i&gt;(ConversionServiceImpl.validateDocx)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;arcSize=18;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="380" y="115" width="270" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p22" value="&lt;b&gt;2.2&lt;/b&gt;&lt;hr&gt;&lt;b&gt;Parsear y Construir &amp;lt;front&amp;gt;&lt;/b&gt;&lt;br&gt;&lt;i&gt;(DocxFrontParser + Cursor + JatsFrontBuilder)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;arcSize=18;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="115" width="290" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p23" value="&lt;b&gt;2.3&lt;/b&gt;&lt;hr&gt;&lt;b&gt;Extraer Imágenes y Renderizar Runs&lt;/b&gt;&lt;br&gt;&lt;i&gt;(ImageRegistry + RunRenderer)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;arcSize=18;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="380" y="380" width="270" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p24" value="&lt;b&gt;2.4&lt;/b&gt;&lt;hr&gt;&lt;b&gt;Parsear y Construir &amp;lt;body&amp;gt;&lt;/b&gt;&lt;br&gt;&lt;i&gt;(DocxBodyParser + JatsBodyBuilder)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;arcSize=18;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="380" width="290" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p25" value="&lt;b&gt;2.5&lt;/b&gt;&lt;hr&gt;&lt;b&gt;Parsear y Construir &amp;lt;back&amp;gt;&lt;/b&gt;&lt;br&gt;&lt;i&gt;(DocxBackParser + inReferences + JatsBackBuilder)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;arcSize=18;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="380" width="300" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p26" value="&lt;b&gt;2.6&lt;/b&gt;&lt;hr&gt;&lt;b&gt;Ensamblar XML JATS e Inyectar Conteos&lt;/b&gt;&lt;br&gt;&lt;i&gt;(DocxToJatsConverter.assembleArticle)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;arcSize=18;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="655" width="290" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p27" value="&lt;b&gt;2.7&lt;/b&gt;&lt;hr&gt;&lt;b&gt;Persistir Conversión y Respuesta&lt;/b&gt;&lt;br&gt;&lt;i&gt;(ConvertController → Servicios BD)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;arcSize=18;spacing=8;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="780" y="925" width="290" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- DATA STORES -->
+        <mxCell id="d2-2" value="&lt;b&gt;D2&lt;/b&gt; | Artículos DOCX (tabla articulos)" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;strokeWidth=2;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="810" width="350" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d4-2" value="&lt;b&gt;D4&lt;/b&gt; | Imágenes Extraídas (tabla imagenes_articulo)" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;strokeWidth=2;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="925" width="350" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d3-2" value="&lt;b&gt;D3&lt;/b&gt; | Documentos XML JATS (tabla documentos_xml)" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;strokeWidth=2;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="1040" width="350" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- DATA FLOWS -->
+        <!-- Editor -> 2.1 -->
+        <mxCell id="f2-ed-21" value="MultipartFile (.docx) + Bearer Token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="ee-editor2" target="p21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2.1 -> 2.2 -->
+        <mxCell id="f2-21-22" value="Archivo .docx válido (tempFile)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p21" target="p22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2.1 -> 2.3 -->
+        <mxCell id="f2-21-23" value="XWPFDocument (OOXML)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="p21" target="p23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2.2 -> 2.4 -->
+        <mxCell id="f2-22-24" value="Índices frontera (bodyStart, bodyEnd)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="p22" target="p24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2.2 -> 2.5 -->
+        <mxCell id="f2-22-25" value="bodyEnd + fundingStatement" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="p22" target="p25">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1350" y="170" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 2.3 -> 2.4 -->
+        <mxCell id="f2-23-24" value="Runs XML + xlink:href imágenes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p23" target="p24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2.4 -> 2.5 -->
+        <mxCell id="f2-24-25" value="Elementos posteriores a bodyEnd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p24" target="p25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2.2 -> 2.6 -->
+        <mxCell id="f2-22-26" value="XML &amp;lt;front&amp;gt; + JatsFrontBuilder" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.75;entryX=1;entryY=0.25;" edge="1" parent="1" source="p22" target="p26">
+          <mxGeometry x="-0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1140" y="198" />
+              <mxPoint x="1140" y="684" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 2.4 -> 2.6 -->
+        <mxCell id="f2-24-26" value="XML &amp;lt;body&amp;gt; + figCount + tableCount" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="p24" target="p26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2.5 -> 2.6 -->
+        <mxCell id="f2-25-26" value="XML &amp;lt;back&amp;gt; + refCount" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="p25" target="p26">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1350" y="713" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 2.3 -> 2.6 -->
+        <mxCell id="f2-23-26" value="Mapa de imágenes (byte[])" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="p23" target="p26">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="515" y="713" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 2.6 -> 2.7 -->
+        <mxCell id="f2-26-27" value="ConversionResult (XML completo + imágenes)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="p26" target="p27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2.7 -> D2, D4, D3 -->
+        <mxCell id="f2-27-d2" value="Guarda .docx Base64 + texto" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" edge="1" parent="1" source="p27" target="d2-2">
+          <mxGeometry x="0.1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1220" y="954" />
+              <mxPoint x="1220" y="840" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="f2-27-d4" value="Guarda imágenes Base64" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="p27" target="d4-2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1270" y="983" />
+              <mxPoint x="1270" y="955" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="f2-27-d3" value="Guarda XML (.xml) + esValido" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" edge="1" parent="1" source="p27" target="d3-2">
+          <mxGeometry x="0.1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1220" y="1011" />
+              <mxPoint x="1220" y="1070" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 2.7 -> Editor, P3, P4 -->
+        <mxCell id="f2-27-ed" value="ConversionPreviewDto (xml, imageCount, articuloId)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;dashed=1;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0;exitY=0.2;entryX=0.5;entryY=1;" edge="1" parent="1" source="p27" target="ee-editor2">
+          <mxGeometry x="-0.25" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="948" />
+              <mxPoint x="320" y="790" />
+              <mxPoint x="140" y="790" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="f2-27-p3" value="XML JATS para edición &amp;lt;front&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="p27" target="ext-p3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="983" />
+              <mxPoint x="520" y="918" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="f2-27-p4" value="XML JATS para auditoría PMC / SciELO" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;fontColor=#1a1a1a;exitX=0;exitY=0.8;entryX=1;entryY=0.5;" edge="1" parent="1" source="p27" target="ext-p4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="1017" />
+              <mxPoint x="520" y="1038" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- LEGEND -->
+        <mxCell id="dfd2-leg" value="Notación DFD Nivel 2 (Expansión Proceso 2.0)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#cccccc;fontStyle=1;startSize=26;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="115" width="450" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="dl21" value="Entidad Externa" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontSize=11;" vertex="1" parent="dfd2-leg">
+          <mxGeometry x="15" y="42" width="120" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="dl22" value="Subproceso (2.N)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;arcSize=18;fontSize=11;" vertex="1" parent="dfd2-leg">
+          <mxGeometry x="155" y="42" width="125" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="dl23" value="DN | Almacén de Datos" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;fontSize=11;" vertex="1" parent="dfd2-leg">
+          <mxGeometry x="300" y="42" width="135" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="dl24" value="Proceso externo (Nivel 1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;fontSize=11;" vertex="1" parent="dfd2-leg">
+          <mxGeometry x="15" y="95" width="175" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="dl25" value="──► Flujo de Datos" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="dfd2-leg">
+          <mxGeometry x="210" y="98" width="180" height="28" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+

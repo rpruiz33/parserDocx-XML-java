@@ -48,6 +48,12 @@ public class JatsValidator {
                 errors.add("Missing mandatory <back> element.");
             }
 
+            // --- VALIDACIÓN COMPLETA CONTRA ESQUEMA XSD NISO JATS 1.1 ---
+            ValidationResult xsdResult = JatsXsdValidator.validateDocument(doc);
+            if (!xsdResult.isValid()) {
+                errors.addAll(xsdResult.errors());
+            }
+
         } catch (Exception e) {
             errors.add("XML Parsing/Validation Error: " + e.getMessage());
         }

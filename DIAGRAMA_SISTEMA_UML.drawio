@@ -174,6 +174,29 @@
           <mxGeometry x="650" y="38" width="190" height="42" as="geometry" />
         </mxCell>
 
+        <!-- DTOs CONTAINER -->
+        <mxCell id="grp-dto" value="DTOs (com.converter.docxjats.dto)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=13;startSize=28;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="70" width="230" height="530" as="geometry" />
+        </mxCell>
+        <mxCell id="dto-auth" value="AuthResponse&#xa;LoginRequest / RegisterRequest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="grp-dto">
+          <mxGeometry x="15" y="42" width="200" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="dto-conv" value="ConversionResult&#xa;ConversionPreviewDto" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="grp-dto">
+          <mxGeometry x="15" y="112" width="200" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="dto-front" value="FrontFields (4 Bloques)&#xa;FrontEditResult" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="grp-dto">
+          <mxGeometry x="15" y="182" width="200" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="dto-comp" value="ComplianceReportDto&#xa;CheckItem" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="grp-dto">
+          <mxGeometry x="15" y="252" width="200" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="dto-res" value="DocumentoXmlResumenDto&#xa;ArticuloResumenDto" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="grp-dto">
+          <mxGeometry x="15" y="322" width="200" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="dto-pat" value="JatsPatternResponse" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="grp-dto">
+          <mxGeometry x="15" y="392" width="200" height="45" as="geometry" />
+        </mxCell>
+
         <!-- DATABASE -->
         <mxCell id="grp-db" value="Persistencia (DataSourceFallbackConfig)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=13;startSize=28;rounded=1;" vertex="1" parent="1">
           <mxGeometry x="1340" y="640" width="230" height="250" as="geometry" />
@@ -211,6 +234,9 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e-mysql-h2" value="Fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;" edge="1" parent="grp-db" source="db-mysql" target="db-h2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ctrl-dto" value="Entrada / Salida JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="grp-ctrl" target="grp-dto">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
@@ -304,6 +330,45 @@
         </mxCell>
         <mxCell id="rel-conv-b" style="endArrow=open;endFill=0;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="cls-docxconv" target="cls-builders">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- DTOs SECTION -->
+        <mxCell id="dto-group-label" value="DTOs (Data Transfer Objects — com.converter.docxjats.dto)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#4a148c;" vertex="1" parent="1">
+          <mxGeometry x="50" y="690" width="600" height="28" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dto-conv-res" value="&amp;lt;&amp;lt;DTO&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;ConversionResult&lt;/b&gt;&lt;hr&gt;+ xml: String&lt;br&gt;+ images: Map&amp;lt;String, byte[]&amp;gt;&lt;br&gt;+ headingWarnings: int" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;html=1;fillColor=#f3e5f5;strokeColor=#8e24aa;" vertex="1" parent="1">
+          <mxGeometry x="50" y="730" width="220" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dto-conv-prev" value="&amp;lt;&amp;lt;DTO&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;ConversionPreviewDto&lt;/b&gt;&lt;hr&gt;+ xml: String&lt;br&gt;+ imageCount: int&lt;br&gt;+ articuloId: Long" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;html=1;fillColor=#f3e5f5;strokeColor=#8e24aa;" vertex="1" parent="1">
+          <mxGeometry x="295" y="730" width="200" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dto-front-fields" value="&amp;lt;&amp;lt;DTO&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;FrontFields / FrontEditResult&lt;/b&gt;&lt;hr&gt;+ articleType, dtdVersion, spsVersion&lt;br&gt;+ journalTitle, doi, issnPpub/Epub&lt;br&gt;+ authors, keywords, history, license&lt;br&gt;+ valid: boolean, validationErrors" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;html=1;fillColor=#f3e5f5;strokeColor=#8e24aa;" vertex="1" parent="1">
+          <mxGeometry x="520" y="730" width="260" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dto-comp-rep" value="&amp;lt;&amp;lt;DTO&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;ComplianceReportDto&lt;/b&gt;&lt;hr&gt;+ pmcApto: boolean&lt;br&gt;+ scieloApto: boolean&lt;br&gt;+ checksPmc: List&amp;lt;CheckItem&amp;gt;&lt;br&gt;+ checksScielo: List&amp;lt;CheckItem&amp;gt;" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;html=1;fillColor=#f3e5f5;strokeColor=#8e24aa;" vertex="1" parent="1">
+          <mxGeometry x="805" y="730" width="230" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dto-auth-grp" value="&amp;lt;&amp;lt;DTO&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;AuthResponse / Login / Register&lt;/b&gt;&lt;hr&gt;+ token, id, username, email, rol&lt;br&gt;+ doi, otraRevista, orcid" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;html=1;fillColor=#f3e5f5;strokeColor=#8e24aa;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="730" width="230" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dto-resumen-grp" value="&amp;lt;&amp;lt;DTO&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Resumenes &amp; Pattern&lt;/b&gt;&lt;hr&gt;• DocumentoXmlResumenDto&lt;br&gt;• ArticuloResumenDto&lt;br&gt;• JatsPatternResponse" style="verticalAlign=top;align=left;overflow=fill;fontSize=11;html=1;fillColor=#f3e5f5;strokeColor=#8e24aa;" vertex="1" parent="1">
+          <mxGeometry x="1315" y="730" width="225" height="105" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-conv-dto" value="retorna" style="endArrow=open;endFill=0;dashed=1;html=1;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls-convsvc" target="dto-conv-prev">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="780" y="310" />
+              <mxPoint x="780" y="670" />
+              <mxPoint x="395" y="670" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
